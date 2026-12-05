@@ -1673,6 +1673,8 @@ R.radio=function(){
  </div><div>
  <h2 style="margin-top:4px">Codage radio TETRA (fiche 8.1)</h2>
  <div class="list">${S.tetra.map((t,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t">${esc(t)}</div></div>`).join('')}</div>
+ ${S.tconf?`<h2>Changer de conf.</h2><div class="list">${S.tconf.map((t,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t">${esc(t)}</div></div>`).join('')}</div>`:''}
+ ${S.tacc?`<div class="hint" style="margin-top:8px">Revenir à l'« Accueil » : <b>${esc(S.tacc)}</b></div>`:''}
  <div class="list" style="margin-top:10px">${[15,92,93].map(p=>pageRow(PAGES[p-1])).join('')}</div>
  </div></div>`;
 };
