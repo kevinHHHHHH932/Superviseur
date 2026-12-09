@@ -244,6 +244,13 @@ ol.todo li{cursor:pointer}ol.todo li.done{opacity:.5;text-decoration:line-throug
 details.ed{margin-top:4px}details.ed>summary{font-weight:700;color:var(--acc);cursor:pointer;padding:8px 0}
 @media(min-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rolesw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rolesw button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 14px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:112px}.rolesw button svg{width:28px;height:28px;color:var(--mute)}.rolesw button b{font-size:17px;line-height:1.2}.rolesw button span{font-size:12.5px;color:var(--mute);line-height:1.3}.rolesw button.on{border-color:var(--acc);background:var(--soft);box-shadow:var(--sh)}.rolesw button.on svg,.rolesw button.on b{color:var(--acc)}
+.todo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0 12px;box-shadow:var(--sh)}.todoh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 6px}.todoh b{font-size:15px}.todoh span{font-size:12px;color:var(--mute)}
+.todor{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;color:var(--ink);cursor:pointer}.todor i{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;background:var(--card2);color:var(--mute)}.todor span{flex:1;min-width:0}.todor b{display:block;font-size:14px;line-height:1.25}.todor small{font-size:12px;color:var(--mute)}.todor em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.todor.ok i{background:var(--ok);color:#fff}.todor.ok em{color:var(--ok)}.todor.now i{background:var(--amber);color:#fff}.todor.now em{color:var(--amber)}.todor.late i{background:var(--red);color:#fff}.todor.late em{color:var(--red)}.todor.ok b{color:var(--mute);font-weight:600}
+.relout{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;margin:0;word-break:break-word}
+.trhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;color:var(--mute)}.trhead span{flex:1}.trhead b{font:800 20px ui-monospace,Menlo,monospace;color:var(--red)}
+.trcall{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:12px 14px}.trsrc{font-size:12.5px;font-weight:700;color:var(--red);margin-bottom:6px}.trtxt{font-size:16px;line-height:1.4;font-weight:600}
+.tok,.tko{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;margin-right:10px}.tok{background:var(--ok)}.tko{background:var(--red)}
 .netbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.netbar::-webkit-scrollbar{display:none}.netbar button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}.netbar button.on{background:var(--soft);color:var(--acc);border-color:var(--acc)}
 .lb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 7px;border-radius:7px;color:#fff;font-weight:800;font-size:13px;flex:none;border:0;margin-right:8px}.lb.s{min-width:0;height:20px;font-size:11px;padding:0 6px;margin:2px 3px 2px 0;border-radius:5px;cursor:pointer}
 h1 .lb{vertical-align:middle}
@@ -512,7 +519,7 @@ function pageRow(d,extra){
  const k=d.kind==='logi'?'<span class="tag" style="background:#3b4a8f">LOGI</span> ':d.kind==='mc'?'<span class="tag" style="background:#56608f">MC</span> ':'';
  return `<div class="row" onclick="_open(${d.p})"><span class="num">${esc(d.id||'')}</span><div class="t"><b>${k}${esc(d.title)}</b><small>${esc(extra||d.sub||'')} · p. ${d.p}</small></div><span style="color:var(--mute)">›</span></div>`}
 function vacKey(){const d=new Date();const h=d.getHours();const s=h>=4&&h<12?'M':h>=12&&h<20?'A':'N';if(h<4)d.setDate(d.getDate()-1);return d.toDateString()+'-'+s}
-function todayInfo(){const d=new Date();const dow=d.getDay(),dom=d.getDate();const j=['Quotidien'];if(dow===2)j.push('Hebdo');if(dom===1)j.push('Mensuel');return j}
+function todayInfo(){const d=new Date();const dow=d.getDay(),dom=d.getDate();const j=['Quotidien'];if(dow===2)j.push('Hebdo');if(dow===2&&dom<=7)j.push('Mensuel');return j}
 // journal & incidents
 function addLog(t,h){const l=store.get('log',[]);const d=new Date();l.push({h:h||hhmm(d),d:d.toISOString(),t});store.set('log',l)}
 const incs=()=>store.get('inc',[]);
@@ -530,6 +537,7 @@ R.home=function(){
  const where=o=>{const f=o.f||{};return [ligneStr(f),f.arret].filter(Boolean).join(' · ')};
  view.innerHTML=`
  <div class="hhead"><div><div class="sub">${esc(date.charAt(0).toUpperCase()+date.slice(1))}</div><b style="font-size:18px">Bonjour${lget('name','')?' '+esc(lget('name','')):''}</b></div><div class="clock" id="clk">${hhmm(d)}</div></div>
+ ${todayCard()}
  <div class="hub">
   <button class="tile t1" onclick="_go('isis',{p:[]})">${I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>')}<span class="tx"><b>Incident</b><small>par famille ISIS</small></span></button>
   <button class="tile t2" onclick="_go('ann')">${I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>')}<span class="tx"><b>Annuaire</b><small>interne · externe</small></span></button>
@@ -538,7 +546,6 @@ R.home=function(){
   <button class="hubc" id="hubtell" aria-label="Raconter un incident"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Raconter</span></button>
  </div>
  <div class="hubl">Touche <b>Raconter</b> et décris l'incident comme il vient : la fiche se remplit.</div>
- ${astrRappel()}
  ${open.length?`<h2>Incidents en cours · ${open.length}</h2><div class="incs">${open.map(o=>`<div class="inccard"><div class="it"><span class="dot"></span><div><b>${esc(o.title)}</b><small>${esc(where(o)||'lieu à préciser')} · ${esc((o.f&&o.f.heure)||o.h)}</small></div></div>
   <div class="ia"><button class="bgo" data-cont="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>Continuer</button><button class="bstop" data-stop="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>Clôturer</button></div></div>`).join('')}</div>`:''}
  <h2>Compléments</h2>
@@ -550,7 +557,7 @@ R.home=function(){
  </div>
  ${recent.length?`<h2>Clos récemment</h2><div class="list">${recent.map(o=>`<div class="row" onclick="_go('inc',{id:'${esc(o.id)}'})"><div class="t"><b>${esc(o.title)}</b><small>${esc(where(o)||'—')} · clos à ${esc(o.endH||'')}</small></div><span style="color:var(--mute)">›</span></div>`).join('')}</div>`:''}
  <div class="discreet"><button onclick="_go('check')">Rappel : journaux PCS ${todayInfo().join(' + ').toLowerCase()} entre 05:00 et 06:00 ›</button></div>
- <div class="foot">Aide-mémoire tiré du classeur v1.7 — la référence reste le Référentiel unique. Diffusion restreinte.</div>`;
+ <div class="foot">Aide-mémoire tiré du classeur v2.0 — la référence reste le Référentiel unique. Diffusion restreinte.</div>`;
  window._tellPending=null;window._refait=null;$('#hubtell').onclick=()=>go('tell');
  view.querySelectorAll('[data-cont]').forEach(b=>b.onclick=()=>go('inc',{id:b.dataset.cont}));
  view.querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>closeInc(b.dataset.stop));
@@ -1492,6 +1499,7 @@ R.memo=function(arg){
   ['radio','var(--acc)','Radio · Onyx','pétales, SSI, codage TETRA','<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1"/><path d="M12 13v8"/>'],
   ['codes','var(--amber)','Codes MC','lignes, terminus, cheminement','<path d="M8 6 3 12l5 6M16 6l5 6-5 6"/>'],
   ['check','var(--ok)','Check-lists','prise de poste, journaux, clôture','<path d="M4 12l5 5L20 6"/>'],
+  ['train','var(--red)','Entraînement','un appel arrive : traite-le','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
   ['book','var(--navy)','Classeur','toutes les pages','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'],
   ['gloss','var(--mute)','Glossaire','sigles et abréviations','<path d="M4 6h16M4 12h10M4 18h7"/>'],
   ['log','var(--acc)','Journal de vacation','notes libres','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
@@ -1509,7 +1517,8 @@ R.memo=function(arg){
  const SU=[[`_go('astr','mer')`,'var(--red)','Astreintes · mercredi','matrice + 2 mails · '+pr(A&&A.ckMer,'mer'),I.ph],
   [`_go('astr','ven')`,'var(--red)','Astreintes · vendredi 12h','bascule + distribution · '+pr(A&&A.ckVen,'ven'),I.ph],
   [`_go('check','validation')`,'var(--ok)','Valider les FI','check-list '+cn('validation')+' · fiche 5.5',I.ok],
-  [`_go('check','journaux')`,'var(--ok)','Journaux PCS','check-list '+cn('journaux')+' · fiche 5.6',I.ok],
+  [`_go('jrn')`,'var(--ok)','Journaux PCS','à diffuser aujourd’hui : '+jrnDue().map(x=>x[1].replace('Journal ','')).join(', '),I.ok],
+  [`_go('rel')`,'var(--navy)','Relève de vacation',relDone()?'faite à '+relDone().h:'avant '+VACEND[vacNow()],I.tl],
   [`_go('pce')`,'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture',I.pc],
   [`_go('sup')`,'var(--acc)','Fiches superviseur','partie 5 · rôle, prise de poste, management',I.u]];
  const CO=Object.keys(T).filter(k=>!['refl','msg','radio','codes'].includes(k)).map(k=>T[k]);
@@ -1759,7 +1768,8 @@ R.sup=function(){
  ${tile("_go('astr','mer')",'var(--red)','Astreintes · mercredi','matrice + 2 mails · '+pr(A&&A.ckMer,'mer'))}
  ${tile("_go('astr','ven')",'var(--red)','Astreintes · vendredi 12h','bascule + distribution · '+pr(A&&A.ckVen,'ven'))}
  ${tile("_go('check','validation')",'var(--ok)','Valider les FI','check-list '+cn('validation'))}
- ${tile("_go('check','journaux')",'var(--ok)','Journaux PCS','check-list '+cn('journaux'))}
+ ${tile("_go('jrn')",'var(--ok)','Journaux PCS','à diffuser aujourd’hui : '+jrnDue().map(x=>x[1].replace('Journal ','')).join(', '))}
+ ${tile("_go('rel')",'var(--navy)','Relève de vacation',relDone()?'faite à '+relDone().h:'avant '+VACEND[vacNow()])}
  ${tile("_go('pce')",'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture')}
  ${tile("_open("+PGI('2.1').p+")",'var(--acc)','Prise de poste opérateur','fiche 2.1 · check-list '+cn('prise'))}
  </div>
@@ -1960,6 +1970,151 @@ function netSearch(raw){const q=nk(raw).split(' ').filter(Boolean);if(!q.length|
  res.sort((a,b)=>b[0]-a[0]);if(!res.length)return [];const top=res[0][0];return res.filter(r=>r[0]>=Math.max(2,top*0.45)).slice(0,10).map(r=>r[1])}
 function netResultsHtml(raw){const r=netSearch(raw);if(!r.length)return '';
  return `<h2>Réseau</h2><div class="list">${r.map(e=>`<div class="row" onclick="${e.go}"><span class="num" style="min-width:44px">${{place:'Arrêt',line:'Ligne',ut:'UT',ag:'Agence',comm:'SIA',pet:'SIA',pole:'Pôle'}[e.ty]}</span><div class="t">${e.html()}</div><span>›</span></div>`).join('')}</div>`}
+
+// ================= À FAIRE AUJOURD'HUI · JOURNAUX · RELÈVE
+const VACN={M:'Matin',A:'Après-midi',N:'Nuit'};
+function vacNow(){const h=new Date().getHours();return h>=4&&h<12?'M':h>=12&&h<20?'A':'N'}
+const vacNext=v=>({M:'A',A:'N',N:'M'}[v]);
+const VACEND={M:'12h00',A:'20h00',N:'04h00'};
+function jrnDue(d){d=d||new Date();const wd=d.getDay(),dom=d.getDate();const L=[['jq','Journal quotidien']];if(wd===2)L.push(['jh','Journal hebdomadaire']);if(wd===2&&dom<=7)L.push(['jm','Journal mensuel']);return L}
+function todoState(){return lget('todo.'+todayIso(),{})}
+function todoSet(k,v){const s=todoState();if(v)s[k]=v;else delete s[k];lset('todo.'+todayIso(),s)}
+function relDone(){const L=lget('rel',[]);const vk=vacKey();return L.find(r=>r.vk===vk)}
+function tasksToday(){const d=new Date(),h=d.getHours(),m=d.getMinutes(),wd=d.getDay();const st=todoState();const T=[];
+ jrnDue(d).forEach(([k,t])=>{const done=st[k];T.push({k,t,w:'05h00 – 06h00',go:"_go('jrn')",done,cls:done?'ok':h<5?'later':h<6?'now':'late'})});
+ if(S.astr){const as=astrState();
+  if(wd===3){const n=S.astr.ckMer.filter((_,i)=>as['mer'+i]).length,tot=S.astr.ckMer.length;T.push({k:'astm',t:'Astreintes : mise à jour et diffusion',w:'superviseur du matin · '+n+' / '+tot,go:"_go('astr','mer')",done:n===tot?'✓':'',cls:n===tot?'ok':h<12?'now':'late'})}
+  if(wd===5){const n=S.astr.ckVen.filter((_,i)=>as['ven'+i]).length,tot=S.astr.ckVen.length;T.push({k:'astv',t:'Bascule des astreintes',w:'12h00 · '+n+' / '+tot,go:"_go('astr','ven')",done:n===tot?'✓':'',cls:n===tot?'ok':(h<11?'later':h<13?'now':'late')})}}
+ const v=vacNow(),r=relDone();const endH={M:12,A:20,N:4}[v];const left=((endH-h+24)%24)*60-m;
+ T.push({k:'rel',t:'Relève de vacation · '+VACN[v]+' → '+VACN[vacNext(v)],w:'avant '+VACEND[v],go:"_go('rel')",done:r?r.h:'',cls:r?'ok':left<=60?'now':'later'});
+ return T}
+function todayCard(){const T=tasksToday();const d=new Date();const jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ const lab=t=>t.cls==='ok'?(t.done&&t.done!=='✓'?'fait à '+t.done:'fait'):t.cls==='now'?'maintenant':t.cls==='late'?'en retard':'à faire';
+ const ic={ok:'✓',now:'⏰',late:'!',later:'•'};
+ return `<div class="todo"><div class="todoh"><b>À faire aujourd’hui</b><span>${esc(jour)}</span></div>${T.map(t=>`<button class="todor ${t.cls}" onclick="${t.go}"><i>${ic[t.cls]}</i><span><b>${esc(t.t)}</b><small>${esc(t.w)}</small></span><em>${lab(t)}</em></button>`).join('')}</div>`}
+// ----- Journaux PCS (fiche 5.6)
+R.jrn=function(){const due=jrnDue();const st=todoState();const rk='jrnr.'+todayIso();const rs=lget(rk,{});const J=S.jrn||{rules:[]};
+ const since=new Date();since.setDate(since.getDate()-1);since.setHours(5,0,0,0);
+ const tcls=incs().filter(o=>new Date(o.start)>=since).map(o=>{const c=ctxFrom(o);const lv=(o.tcl&&o.tcl.lv)||tclLv(c);return [o,lv]}).filter(([o,lv])=>/TCL[123]/.test(lv||''));
+ const fP=PGI('5.6');
+ view.innerHTML=`<h1>Journaux PCS</h1><div class="sub">Édition entre 05h00 et 06h00 · fiche 5.6</div>
+ <div class="list" style="margin-top:10px">${due.map(([k,t])=>{const d=st[k];const line=(d||hhmm(new Date())).replace(':','h')+' · '+t+' diffusé à la liste de diffusion.';return `<div class="row" style="cursor:default;align-items:flex-start"><span class="num" style="min-width:26px">${d?'✓':'•'}</span><div class="t"><b>${esc(t)}</b><small>${d?'Diffusé à '+esc(d):'À diffuser'}</small>${d?`<div class="nadr"><small>Trace main courante : « ${esc(line)} »</small><button class="btn ghost sm" data-c="${esc(line)}">Copier</button></div>`:''}</div><button class="btn ${d?'ghost':''} sm" data-j="${k}">${d?'Annuler':'Diffusé'}</button></div>`}).join('')}</div>
+ <div class="hint" style="margin-top:8px">Quotidien : chaque jour · Hebdomadaire : le mardi · Mensuel : le 1er mardi du mois.</div>
+ <h2>Règles de création · dans l’ordre</h2><div class="card astrck" style="margin-top:4px">${J.rules.map((r,i)=>`<label class="ckr"><input type="checkbox" data-r="${i}" ${rs[i]?'checked':''}><span><strong>${i+1}.</strong> ${esc(r)}</span></label>`).join('')}</div>
+ <div class="list" style="margin-top:10px"><div class="row" onclick="_go('check','journaux')"><div class="t"><b>Check-list avant diffusion</b><small>${S.checklists.journaux.items.length} points · fiche 5.6</small></div><span>›</span></div>${fP?pageRow(fP):''}</div>
+ <h2>Contrôle SMS · incidents TCL saisis dans l’appli depuis hier 05h00 · ${tcls.length}</h2>
+ ${tcls.length?`<div class="list">${tcls.map(([o,lv])=>`<div class="row" onclick="_go('inc',{id:'${esc(o.id)}'})"><span class="num">${esc(lv)}</span><div class="t"><b>${esc(o.title)}</b><small>${esc((o.f&&o.f.heure)||o.h)} · ${esc(lieuStr(o.f||{})||'')}</small></div><span>›</span></div>`).join('')}</div><div class="sub" style="margin-top:4px">Chacun doit avoir fait l’objet d’un SMS.</div>`:'<div class="empty">Aucun incident TCL1, 2 ou 3 saisi dans l’appli sur la période.</div>'}`;
+ view.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const k=b.dataset.j;todoSet(k,st[k]?null:hhmm(new Date()));R.jrn()});
+ view.querySelectorAll('[data-r]').forEach(c=>c.onchange=()=>{const s=lget(rk,{});s[c.dataset.r]=c.checked;lset(rk,s)});bindCopy()};
+// ----- Relève de vacation (superviseur)
+const RELF=[['eff','Effectifs et moyens SIA / DCI engagés'],['hs','Matériel ou logiciel HS'],['cons','Consignes pour la vacation suivante'],['evt','Événements à venir']];
+function relText(){const v=vacNow(),d=new Date();const dr=lget('reld.'+vacKey(),{});const L=[];
+ L.push('RELÈVE · '+VACN[v]+' → '+VACN[vacNext(v)]+' · '+d.toLocaleDateString('fr-FR')+' · '+hhmm(d).replace(':','h'));
+ const open=incs().filter(x=>x.status==='open');
+ L.push('');L.push('Incidents en cours : '+(open.length||'aucun'));
+ open.forEach(o=>{const c=ctxFrom(o);const lv=(o.tcl&&o.tcl.lv)||tclLv(c)||'';L.push('• '+((o.f&&o.f.heure)||o.h).replace(':','h')+' · '+[lieuStr(o.f||{}),o.title,lv].filter(Boolean).join(' · '))});
+ const pce=store.get('pce',null);L.push('PC Événementiel / Crise : '+(pce&&pce.status==='open'?'ouvert depuis '+hhmm(new Date(pce.start)).replace(':','h'):'aucun ouvert'));
+ const wd=d.getDay();if(S.astr&&(wd===3||wd===5)){const as=astrState();const K=wd===3?'mer':'ven',CL=wd===3?S.astr.ckMer:S.astr.ckVen;const n=CL.filter((_,i)=>as[K+i]).length;L.push('Astreintes ('+(wd===3?'mercredi':'vendredi')+') : '+n+' / '+CL.length+(n<CL.length?' · reste : '+CL.filter((_,i)=>!as[K+i]).join(', '):' · terminé'))}
+ const st=todoState();const jd=jrnDue(d);L.push('Journaux du jour : '+jd.map(([k,t])=>t.replace('Journal ','')+(st[k]?' diffusé '+st[k].replace(':','h'):' non diffusé')).join(' · '));
+ const ck=store.get('ck',{});if(ck._d===vacKey()){const inc=Object.entries(S.checklists).map(([k,cl])=>[cl,cl.items.filter((_,i)=>ck[k+i]).length]).filter(([cl,n])=>n>0&&n<cl.items.length);if(inc.length)L.push('Check-lists non terminées : '+inc.map(([cl,n])=>cl.t.replace(/\s*\(fiche.*\)/,'')+' '+n+'/'+cl.items.length).join(' · '))}
+ RELF.forEach(([k,t])=>{const x=(dr[k]||'').trim();if(x){L.push('');L.push(t+' :');x.split('\n').forEach(l=>l.trim()&&L.push(l.trim()))}});
+ return L.join('\n')}
+R.rel=function(){const v=vacNow();const vk=vacKey();const dr=lget('reld.'+vk,{});const r=relDone();const hist=lget('rel',[]).slice().reverse().slice(0,6);
+ view.innerHTML=`<h1>Relève de vacation</h1><div class="sub">${VACN[v]} → ${VACN[vacNext(v)]} · superviseur · avant ${VACEND[v]}</div>
+ ${r?`<div class="hint" style="margin-top:8px">✓ Relève faite à ${esc(r.h)}. Tu peux la refaire si besoin.</div>`:''}
+ <h2>Ce que tu ajoutes</h2><div class="card" style="padding:12px 14px">${RELF.map(([k,t])=>`<label class="l" style="margin-top:6px">${t}</label><textarea class="f" data-k="${k}" rows="2" placeholder="Rien à signaler : laisser vide">${esc(dr[k]||'')}</textarea>`).join('')}</div>
+ <h2>Texte de relève</h2><div class="card" style="padding:12px 14px"><pre class="relout" id="relout"></pre></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn ghost" id="relcp">Copier le texte</button><button class="btn" id="relok">Relève faite ✓</button></div>
+ ${hist.length?`<h2>Relèves précédentes</h2><div class="list">${hist.map((x,i)=>`<details class="row" style="display:block"><summary style="cursor:pointer"><b>${esc(x.d)} · ${esc(VACN[x.v]||'')} → ${esc(VACN[vacNext(x.v)]||'')}</b> <small class="mute">faite à ${esc(x.h)}</small></summary><pre class="relout">${esc(x.text)}</pre></details>`).join('')}</div>`:''}`;
+ const up=()=>{$('#relout').textContent=relText()};up();
+ view.querySelectorAll('textarea[data-k]').forEach(t=>t.oninput=()=>{const s=lget('reld.'+vk,{});s[t.dataset.k]=t.value;lset('reld.'+vk,s);up()});
+ $('#relcp').onclick=()=>copy(relText());
+ $('#relok').onclick=()=>{const L=lget('rel',[]).filter(x=>x.vk!==vk);const h=hhmm(new Date());L.push({vk,v,d:new Date().toLocaleDateString('fr-FR'),h,text:relText()});lset('rel',L.slice(-30));
+  const lg=store.get('log',[]);lg.push({h,t:'Relève '+VACN[v]+' → '+VACN[vacNext(v)]+' faite.'});store.set('log',lg);copy(relText());toast('Relève enregistrée et copiée');R.rel()};
+};
+// ================= ENTRAÎNEMENT
+let TR=null;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const tclSet=t=>/TCL1/.test(t||'')&&/TCL2/.test(t||'')?['TCL1','TCL2']:/TCL[123]/.test(t||'')?[(t.match(/TCL[123]/)||[])[0]]:['none'];
+function trLieu(mode){const M=norm(mode||'');const opts=[];if(/metro/.test(M))opts.push('metro');if(/tram/.test(M))opts.push('tram');if(/surface|bus/.test(M))opts.push('bus');if(/site|depot|batiment/.test(M))opts.push('ut');if(!opts.length)opts.push('metro','tram','bus');
+ const m=rnd(opts);if(m==='ut'){const u=rnd(NUT);return {m,lab:'UT '+u.t,stop:'dépôt '+u.t,ligne:''}}
+ const ls=NLINES.filter(l=>l.m===m&&!l.od&&(l.stops.length||lineZones(l).length));const l=rnd(ls);const stop=l.stops.length?rnd(l.stops):rnd(lineZones(l)).n;return {m,l,lab:MODEN[m]+' '+l.id,stop,ligne:l.id}}
+const TRPOOL=()=>{const P=[];Object.entries(D.mc).forEach(([id,F])=>F.tpls.forEach((t,i)=>{if(/(Info\s+[^:\n]{1,40}:|Constat vidéo\s*:)/.test(t.text.replace(/[]/g,'')))P.push([id,i])}));return P};
+function trScenario(){for(let k=0;k<12;k++){const x=trScen1();if(x)return x}return trScen1(true)}
+function trScen1(force){const pk=rnd(TRPOOL());const id=pk[0];const F=D.mc[id];const ti=pk[1];const T=F.tpls[ti];
+ const acc=[];ISIS.forEach((r,i)=>Object.entries(r.m||{}).forEach(([k,v])=>{if(v&&v[1].includes(id))acc.push({r:i,k,logi:v[0]})}));
+ let raw=T.text.replace(/[]/g,'');
+ // source de l'appel (résout « Info {PC Tram / CR} : »)
+ let src='Appel';const sm=raw.replace(/\n/g,' ').match(/Info\s+(\{[^}]*\}|[^:{]{1,40}?)\s*:/);if(sm){src=sm[1].replace(/[{}]/g,'');if(src.includes(' / '))src=rnd(src.split(' / ')).trim();if(/^(source|mode de réception)$/i.test(src))src='Appel';raw=raw.replace(sm[0],'Info '+src+' :')}else if(/Constat vidéo\s*:/.test(raw))src='Constat vidéo PCS';
+ const M=norm(T.mode);let mode=T.mode;if(/tram/i.test(src)&&/tram/.test(M))mode='TRAMWAY';else if(/m[ée]tro/i.test(src)&&/metro/.test(M))mode='MÉTRO';else if(/^CR$/.test(src)&&/surface|bus/.test(M))mode='SURFACE';
+ const L=trLieu(mode);const H=hhmm(new Date()).replace(':','h');
+ let tx=raw.replace(/(arr[eê]t|station)\s+\{[^}/]*\}/gi,(m,w)=>w+' '+L.stop).replace(/\{([^}]*)\}/g,(_,f)=>{const g=f.trim();if(/HH.*MM/.test(g))return H;if(g.includes(' / '))return rnd(g.split(' / ')).trim();if(/lieu|station|arr[eê]t/i.test(g))return L.stop;if(/^n°$/.test(g))return String(100+Math.floor(Math.random()*800));if(/^(contexte|âge|précision|motif|nombre|type|surface)/i.test(g))return '';if(/^(objet|nom|description|actions?|source|support|issue|direction|référence caméra|mode de réception)/i.test(g))return '…';return g}).replace(/\s+([.,])/g,'$1').replace(/\s{2,}/g,' ').replace(/HH.?h.?MM/g,H).replace(/…\.+/g,'…');
+ const lines=tx.split('\n').map(s=>s.trim()).filter(Boolean);let body=lines.join(' ');const mm=body.match(/Info\s+[^:]{1,40}?\s*:\s*(.*)$/)||body.match(/Constat vidéo\s*:\s*(.*)$/);if(mm)body=mm[1];
+ let first=(body.match(/^.*?[.!?](\s|$)/)||[body])[0].trim();first=first.charAt(0).toUpperCase()+first.slice(1);
+ if(!force&&(first.length<18||/^…/.test(first)||(first.match(/…/g)||[]).length>1))return null;
+ return {id,ti,label:T.label,acc,L,src,call:first,full:tx,t0:Date.now()}}
+function trExpect(sc,ans){const hit=ans&&sc.acc.find(a=>a.r===ans.r&&a.k===ans.k);const rows=hit?[hit]:sc.acc;const tset=[...new Set(rows.flatMap(a=>tclSet(ISIS[a.r].tcl)))];return {hit,tset,codir:tset.some(t=>t==='TCL2'||t==='TCL3'),codirAmb:tset.includes('TCL2')&&tset.some(t=>t!=='TCL2'&&t!=='TCL3')}}
+R.train=function(){if(TR&&TR.run){trRender();return}const H=lget('train.h',[]);const last=H.slice(-10);const avg=last.length?Math.round(100*last.reduce((s,x)=>s+x.sc/x.max,0)/last.length):null;const o=lget('train.o',{mode:'g',second:false,serie:false});
+ view.innerHTML=`<h1>Entraînement</h1><div class="sub">Un appel arrive : traite-le comme en salle. Situations tirées des modèles de messages MC du classeur (partie 7), lieux réels du réseau. Rien n’est enregistré dans tes vrais incidents.</div>
+ <div class="rolesw" style="margin-top:12px"><button class="${o.mode==='g'?'on':''}" data-m="g"><b>Guidé</b><span>indices disponibles · sans chrono</span></button><button class="${o.mode==='r'?'on':''}" data-m="r"><b>Conditions réelles</b><span>chrono · aucune aide</span></button></div>
+ <div class="card" style="padding:6px 14px;margin-top:10px"><label class="ckr"><input type="checkbox" id="tser" ${o.serie?'checked':''}><span>Série de 5 appels</span></label>${o.mode==='r'?`<label class="ckr"><input type="checkbox" id="tsec" ${o.second?'checked':''}><span>Un deuxième appel peut tomber pendant le traitement</span></label>`:''}</div>
+ <button class="btn red big1" style="width:100%;margin-top:12px" id="tgo">📞 Recevoir un appel</button>
+ ${H.length?`<h2>Mes résultats · ${H.length} appel${H.length>1?'s':''}</h2><div class="sub">Moyenne des 10 derniers : <b>${avg} %</b></div><div class="list">${H.slice().reverse().slice(0,8).map(x=>`<div class="row" style="cursor:default"><span class="num">${x.sc}/${x.max}</span><div class="t"><b>${esc(x.t)}</b><small>${new Date(x.d).toLocaleDateString('fr-FR')} · ${x.mode==='r'?'conditions réelles':'guidé'} · ${mmss(x.s)}</small></div></div>`).join('')}</div>`:''}`;
+ const sv=p=>{lset('train.o',Object.assign(lget('train.o',{mode:'g'}),p));R.train()};
+ view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>sv({mode:b.dataset.m}));
+ $('#tser').onchange=e=>sv({serie:e.target.checked});const sc=$('#tsec');if(sc)sc.onchange=e=>sv({second:e.target.checked});
+ $('#tgo').onclick=()=>{const O=lget('train.o',{mode:'g'});TR={run:1,mode:O.mode,serie:O.serie?5:1,n:1,second:O.mode==='r'&&O.second,res:[],queue:[]};trStart();trRender()}};
+function trStart(){TR.sc=trScenario();TR.step='call';TR.ans={};TR.path=[];TR.hint=0;if(TR.second&&!TR.queue.length&&Math.random()<0.6)TR.secondAt=Date.now()+20000+Math.random()*40000;else TR.secondAt=0}
+function trTimer(){clearInterval(TR&&TR._iv);if(!TR||TR.mode!=='r')return;TR._iv=setInterval(()=>{if(!TR||!TR.run||cur!=='train'){clearInterval(TR&&TR._iv);return}const e=$('#trclk');if(e)e.textContent=mmss((Date.now()-TR.sc.t0)/1000);
+  if(TR.secondAt&&Date.now()>TR.secondAt&&!TR.queue.length){TR.queue.push(trScenario());TR.secondAt=0;toast('📞 Deuxième appel en attente')}
+  const q=$('#trq');if(q&&TR.queue.length){q.style.display='';q.textContent='📞 Appel en attente depuis '+mmss((Date.now()-TR.queue[0].t0)/1000)+' · traite-le après celui-ci'}},500)}
+function trRender(){const sc=TR.sc;const real=TR.mode==='r';
+ const head=`<div class="trhead"><span>${TR.serie>1?'Appel '+TR.n+' / '+TR.serie:'Entraînement'} · ${real?'conditions réelles':'guidé'}</span>${real?`<b id="trclk">${mmss((Date.now()-sc.t0)/1000)}</b>`:''}<button class="btn ghost sm" id="trstop">Arrêter</button></div><div class="hint warn" id="trq" style="display:none"></div>
+ <div class="trcall"><div class="trsrc">📞 ${esc(sc.src)} · ${esc(sc.L.lab)} · ${esc(sc.L.stop)} · ${esc(hhmm(new Date(sc.t0)).replace(':','h'))}</div><div class="trtxt">« ${esc(sc.call)} »</div></div>`;
+ let b='';const st=TR.step;
+ if(st==='call'){b=`<button class="btn big1" style="width:100%;margin-top:12px" data-n="f1">Prendre en charge</button>`}
+ else if(st==='f1'||st==='f3'||st==='n'){const p=TR.path;let opts;if(st==='f1')opts=[...new Set(ISIS.map(r=>r.f1))];else if(st==='f3')opts=[...new Set(ISIS.filter(r=>r.f1===p[0]).map(r=>r.f3))];else opts=ISIS.map((r,i)=>[r,i]).filter(([r])=>r.f1===p[0]&&r.f3===p[1]);
+  const hint=!real&&TR.hint?`<div class="hint">Indice : ${esc(ISIS[sc.acc[0].r][st==='f1'?'f1':st==='f3'?'f3':'n'])}</div>`:'';
+  b=`<h2>1 · Quel fait ISIS ?</h2>${p.length?`<div class="sub">${p.map(esc).join(' › ')}</div>`:''}${hint}<div class="list">${st==='n'?opts.map(([r,i])=>`<div class="row" data-r="${i}"><div class="t"><b>${esc(r.n)}</b><small>${esc(r.c==='A'?'agent':r.c==='V'?'voyageur':r.c==='A/V'?'agent ou voyageur':'')}</small></div><span>›</span></div>`).join(''):opts.map(o=>`<div class="row" data-o="${esc(o)}"><div class="t"><b>${esc(o)}</b></div><span>›</span></div>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:8px">${p.length?'<button class="btn ghost sm" id="trup">‹ Remonter</button>':''}${!real?'<button class="btn ghost sm" id="trhint">Indice</button>':''}</div>`}
+ else if(st==='k'){b=`<h2>Qui est la victime ?</h2><div class="rolesw"><button data-k="A"><b>Un agent</b></button><button data-k="V"><b>Un voyageur</b></button></div>`}
+ else if(st==='tcl'){b=`<h2>2 · Niveau TCL ?</h2><div class="rolesw" style="grid-template-columns:1fr 1fr">${['TCL1','TCL2','TCL3','none'].map(t=>`<button data-t="${t}"><b>${t==='none'?'Pas de classement':t}</b></button>`).join('')}</div>${!real?`<div class="list" style="margin-top:8px">${pageRow(PGI('4.3'))}</div>`:''}`}
+ else if(st==='codir'){b=`<h2>3 · Appeler l’astreinte CODIR ?</h2><div class="rolesw"><button data-c="1"><b>Oui</b></button><button data-c="0"><b>Non</b></button></div>`}
+ else if(st==='mc'){const r=ISIS[TR.ans.r];const v=r.m&&r.m[TR.ans.k];const ids=v?v[1]:[];b=`<h2>4 · Quel message main courante ?</h2>${ids.length?ids.map(id=>`<div class="sub" style="margin-top:6px">${esc(D.mc[id].title)} · fiche ${id}</div><div class="list">${D.mc[id].tpls.map((t,i)=>`<div class="row" data-mc="${id}|${i}"><div class="t"><b>${esc(t.label)}</b>${!real?`<small>${esc(t.text.replace(/[]/g,'').replace(/\s+/g,' ').slice(0,110))}…</small>`:''}</div><span>›</span></div>`).join('')}</div>`).join(''):'<div class="hint">Ce fait n’a pas de message MC dans le classeur.</div><button class="btn" style="margin-top:8px" data-mc="none">Continuer</button>'}`}
+ else if(st==='res'){b=trResult()}
+ view.innerHTML=head+b;
+ const go2=s=>{TR.step=s;trRender()};
+ const so=$('#trstop');if(so)so.onclick=()=>{clearInterval(TR._iv);TR=null;R.train()};
+ view.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>go2(x.dataset.n));
+ view.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{TR.path.push(x.dataset.o);go2(st==='f1'?'f3':'n')});
+ view.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const r=ISIS[+x.dataset.r];TR.ans.r=+x.dataset.r;if(r.c==='A/V'||r.c==='-')go2('k');else{TR.ans.k=r.c==='A'?'A':'V';go2('tcl')}});
+ view.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{TR.ans.k=x.dataset.k;go2('tcl')});
+ view.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{TR.ans.t=x.dataset.t;go2('codir')});
+ view.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{TR.ans.c=x.dataset.c==='1';go2('mc')});
+ view.querySelectorAll('[data-mc]').forEach(x=>x.onclick=()=>{TR.ans.mc=x.dataset.mc;TR.ans.s=(Date.now()-sc.t0)/1000;trScore();go2('res')});
+ const up=$('#trup');if(up)up.onclick=()=>{TR.path.pop();go2(TR.path.length===0?'f1':'f3')};
+ const hi=$('#trhint');if(hi)hi.onclick=()=>{TR.hint=1;TR.hints=(TR.hints||0)+1;trRender()};
+ const nx=$('#trnext');if(nx)nx.onclick=()=>{TR.n++;if(TR.queue.length){TR.sc=TR.queue.shift();TR.step='call';TR.ans={};TR.path=[];TR.hint=0;TR.secondAt=0}else trStart();trRender()};
+ const fin=$('#trfin');if(fin)fin.onclick=()=>{clearInterval(TR._iv);TR=null;R.train()};
+ trTimer();window.scrollTo(0,0)}
+function trScore(){const sc=TR.sc,a=TR.ans;const E=trExpect(sc,a);const ok={fait:!!E.hit,tcl:E.tset.includes(a.t),codir:E.codirAmb?true:a.c===E.codir,mc:a.mc===sc.id+'|'+sc.ti};
+ const n=Object.values(ok).filter(Boolean).length;TR.last={E,ok,n};TR.res.push(n);const H=lget('train.h',[]);H.push({d:Date.now(),t:D.mc[sc.id].title,sc:n,max:4,s:Math.round(a.s),mode:TR.mode});lset('train.h',H.slice(-200))}
+function trResult(){const sc=TR.sc,a=TR.ans,{E,ok,n}=TR.last;const yes=b=>b?'<span class="tok">✓</span>':'<span class="tko">✗</span>';
+ const exp=sc.acc.map(x=>ISIS[x.r].n+(x.k==='A'?' (agent)':' (voyageur)'));const lg=(E.hit||sc.acc[0]||{}).logi;const LG=lg&&D.logi[lg];
+ const tl=t=>t==='none'?'pas de classement':t;
+ const last=TR.n>=TR.serie&&!TR.queue.length;
+ return `<h2>Résultat · ${n} / 4 · ${mmss(a.s)}</h2>
+ <div class="list">
+ <div class="row" style="cursor:default">${yes(ok.fait)}<div class="t"><b>Fait ISIS</b><small>Ta réponse : ${esc(ISIS[a.r].n)}${a.k?' ('+(a.k==='A'?'agent':'voyageur')+')':''}${ok.fait?'':'<br>Attendu : '+esc(exp.slice(0,3).join(' · '))}</small></div></div>
+ <div class="row" style="cursor:default">${yes(ok.tcl)}<div class="t"><b>Niveau TCL</b><small>Ta réponse : ${tl(a.t)}${ok.tcl?'':' · attendu : '+E.tset.map(tl).join(' ou ')}</small></div></div>
+ <div class="row" style="cursor:default">${yes(ok.codir)}<div class="t"><b>Astreinte CODIR</b><small>Ta réponse : ${a.c?'appeler':'ne pas appeler'}${ok.codir?'':' · attendu : '+(E.codir?'appeler (TCL2 ou TCL3)':'ne pas appeler')}</small></div></div>
+ <div class="row" style="cursor:default">${yes(ok.mc)}<div class="t"><b>Message MC</b><small>Attendu : ${esc(D.mc[sc.id].title)} · ${esc(sc.label)}</small></div></div></div>
+ <h2>Le message attendu</h2><div class="card" style="padding:12px 14px"><pre class="relout">${esc(sc.full)}</pre></div>
+ ${LG?`<h2>Les étapes du logigramme ${esc(lg)}</h2><div class="list">${LG.steps.map(s=>`<div class="row" style="cursor:default"><span class="num">${esc(s.n)}</span><div class="t"><b>${esc(s.t)}</b>${s.br&&s.br.length?`<small>${s.br.map(x=>esc(x.k+' → '+x.t)).join(' · ')}</small>`:''}</div></div>`).join('')}</div>`:''}
+ <div class="list" style="margin-top:10px">${lg?pageRow(PGI(lg),'Logigramme'):''}${pageRow(PGI(sc.id),'Messages MC')}</div>
+ ${last?`${TR.serie>1?`<div class="hint" style="margin-top:10px">Série terminée : <b>${TR.res.reduce((s,x)=>s+x,0)} / ${TR.res.length*4}</b></div>`:''}<button class="btn big1" style="width:100%;margin-top:12px" id="trfin">Terminer</button>`:`<button class="btn red big1" style="width:100%;margin-top:12px" id="trnext">📞 ${TR.queue.length?'Prendre l’appel en attente':'Appel suivant'}</button>`}`}
+TABOF.rel='fiches';TABOF.jrn='fiches';TABOF.train='fiches';
 
 // ================= SEARCH
 const PIDX=PAGES.filter(d=>!['notes','cover','sommaire','divider'].includes(d.kind)).map(d=>({d,t:norm(d.id+' '+d.title+' '+d.sub),x:norm(d.text)}));
