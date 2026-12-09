@@ -249,7 +249,7 @@ details.ed{margin-top:4px}details.ed>summary{font-weight:700;color:var(--acc);cu
 h1 .lb{vertical-align:middle}
 .netc{padding:12px 14px;margin:8px 0}.netc .nh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.netc .nh b{font-size:15.5px}.netc .nh small{width:100%}.nadr{font-size:14px;margin:4px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nchips{display:flex;flex-wrap:wrap;margin:6px 0 2px}.netc>small{display:block;line-height:1.4}
 .onyx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px;font-size:12.5px;color:var(--mute)}.onyx b{display:block;color:var(--ink);font-size:14px}.ncomm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ncomm span{font-size:12.5px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 7px}.ncomm span.amb{border-style:dashed}
-.netpet{margin-top:4px;font-size:14px}.netpet small{display:block;color:var(--mute)}
+.dir{font-size:11px;color:var(--mute);margin:0 6px 0 -1px}.netpet{margin-top:4px;font-size:14px}.netpet small{display:block;color:var(--mute)}
 .bgrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.bgrid.one{grid-template-columns:minmax(0,1fr)}
 .bb{position:relative;border:1px solid var(--line);border-left:6px solid var(--c);background:var(--card);border-radius:16px;padding:14px 14px 13px;min-height:104px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;color:var(--ink);box-shadow:var(--sh);transition:transform .08s}
 .bb:active{transform:scale(.97)}.bb:hover{border-color:var(--c)}
@@ -1824,6 +1824,48 @@ const NLINES=[];
 if(NETR){['metro','tram','funi','navi'].forEach(m=>(D.net.lines[m]||[]).forEach(l=>NLINES.push({...l,m:l.id==='RX'?'rx':m})));if(!NLINES.some(l=>l.m==='rx'))NLINES.push({m:'rx',id:'RX',t:NETR.rx.t,stops:NETR.rx.stops,code:''});(D.net.lines.bus||[]).forEach(l=>NLINES.push({m:'bus',id:l.id,ut:l.ut,t:'',stops:[]}))}
 const NUT=(D.net.lines.ut||[]);const utOf=id=>NUT.find(u=>u.id===id);
 const NPLACES={};NLINES.forEach(l=>(l.stops||[]).forEach((s,i,a)=>{const k=nk(s);const P=NPLACES[k]=NPLACES[k]||{n:s,k,lines:[]};P.lines.push({l,term:i===0||i===a.length-1})}));
+// ----- arrêts : open data (S.arrets)
+const OD=S.arrets||null;
+const ZN=OD?OD.z.map((a,i)=>({i,n:a[0],c:a[1],p:a[2],alt:a[3],la:a[4],lo:a[5],f:a[6],q:a[7],k:nk(a[0])})):[];
+const codeMode=c=>/^[ABCD]$/.test(c)?'metro':/^F\d$/.test(c)?'funi':/^NAVI/.test(c)?'navi':c==='RX'?'rx':(/^T(\d+|S)$/.test(c))?'tram':'bus';
+const codeBase=c=>{if(NLINES.some(l=>l.id===c))return c;if(c==='NAVI1'&&NLINES.some(l=>l.id==='NAV1'))return 'NAV1';const x=c.replace(/X$/,'');if(NLINES.some(l=>l.id===x))return x;return c.replace(/(EX|\.)$/,'').replace(/^(\d+)[AB]$/,'$1')};
+if(OD){const seen=new Set(NLINES.map(l=>l.m+':'+l.id));Object.keys(OD.l).forEach(c=>{const m=codeMode(c),b=codeBase(c);if(!seen.has(m+':'+b)){seen.add(m+':'+b);NLINES.push({m,id:b,t:'',stops:[],od:1})}})}
+const lineOf=c=>NLINES.find(l=>l.m===codeMode(c)&&l.id===codeBase(c));
+const lineCodes=l=>OD?Object.keys(OD.l).filter(c=>codeMode(c)===l.m&&codeBase(c)===l.id):[];
+const lineZones=l=>[...new Set(lineCodes(l).flatMap(c=>OD.l[c]))].map(i=>ZN[i]);
+const zLines=z=>{const s=[];z.q.forEach(q=>q[2].split(' ').forEach(t=>{const l=t&&lineOf(t.split(':')[0]);if(l&&!s.includes(l))s.push(l)}));const o={metro:0,funi:1,navi:2,rx:3,tram:4,bus:5};return s.sort((a,b)=>o[a.m]-o[b.m])};
+function zonesFor(name){const k=nk(name);return ZN.filter(z=>z.k===k)}
+const PZC={};
+function placeZone(name,P,l0){const ck=name+'|'+(l0?l0.m+l0.id:'');if(ck in PZC)return PZC[ck];
+ const ls=l0?[l0]:(P?P.lines.map(x=>x.l):[]);let zs=zonesFor(name);let z=zs.find(z=>zLines(z).some(l=>ls.includes(l)))||zs[0];
+ if(!z&&ls.length){const SW=['de','du','des','la','le','les','d','l','gare','place','rue','hopital','hop','av','et'];const sig=x=>nk(norm(x).replace(/\./g,'')).split(' ').filter(w=>w&&!SW.includes(w)&&(w.length>1||/\d/.test(w)));
+  const mt=(w,t)=>w===t||(w.length>=4&&t.length>=4&&w.slice(0,4)===t.slice(0,4));const tk=sig(name);const req=tk.length<=2?tk.length:2;let best=-1;
+  ls.forEach(l=>lineZones(l).forEach(c=>{const ct=sig(c.n);const sc=tk.filter(w=>ct.some(t=>mt(w,t))).length;const cont=ct.length&&ct.every(t=>tk.some(w=>mt(w,t)));
+   if(!(sc>=req||(cont&&sc>=1)))return;const k=sc*10+(cont?5:0);if(k>best){best=k;z=c}}))}
+ return PZC[ck]=z||null}
+function zoneRow(z,excl){const ls=zLines(z).filter(l=>l!==excl);return `<div class="row" onclick="_go('net','z:${z.i}')"><div class="t"><b>${esc(z.n)}</b><small>${esc(z.c||'commune non renseignée')}${ls.length?' · ':''}${ls.slice(0,10).map(l=>lbadge(l,1)).join(' ')}${ls.length>10?' +'+(ls.length-10):''}</small></div><span>›</span></div>`}
+function zPet(z){if(!z.c)return null;return {n:z.c,p:z.p,alt:z.alt}}
+function zoneView(z,P,alias){
+ const nm=z.n;const po=NETR.poles.filter(p=>has(nm,p.k)),ag=NETR.agences.filter(x=>has(nm,x.k)),ut=NUT.filter(u=>has(nm,[u.t]));
+ const ls=zLines(z);const modes=[...new Set(ls.map(l=>l.m))];const others=ZN.filter(x=>x.k===z.k&&x!==z);
+ const pinfo=P?Object.fromEntries(P.lines.map(x=>[x.l.m+':'+x.l.id,x])):{};
+ const fl=[z.f&1?'♿ accessible PMR':'',z.f&2?'ascenseur':'',z.f&4?'escalator':''].filter(Boolean).join(' · ');
+ const quai=q=>{const by={};q[2].split(' ').forEach(t=>{if(!t)return;const [c,d]=t.split(':');const l=lineOf(c);const key=l?l.m+':'+l.id:c;(by[key]=by[key]||{l,c,d:new Set()}).d.add(d)});
+  const full=q[0]?q[0]+(z.c?', '+z.c:''):'';
+  return `<div class="row" style="cursor:default;align-items:flex-start"><div class="t"><b>${q[0]?(q[1]?'Face au ':'')+esc(q[0]):'Adresse non renseignée'}</b><small>${Object.values(by).map(o=>(o.l?lbadge(o.l,1):`<span class="lb s" style="background:#888">${esc(o.c)}</span>`)+'<span class="dir">'+[...o.d].map(d=>d==='A'?'aller':d==='R'?'retour':d).join('/')+'</span>').join(' ')}</small></div>${full?`<button class="btn ghost sm" data-c="${esc(full)}">Copier</button>`:''}</div>`};
+ return `<h1>${esc(alias||nm)}</h1>${alias&&nk(alias)!==z.k?`<div class="sub">Nom dans les données TCL : ${esc(nm)}</div>`:''}<div class="sub">${esc(z.c||'Commune non renseignée')}${z.f&8?' (déduite de l’arrêt voisin)':''}${modes.length?' · '+modes.map(m=>MODEN[m]).join(' · '):''}</div>
+ <h2>Lignes</h2><div class="list">${ls.map(l=>{const x=pinfo[l.m+':'+l.id];return lineRow(l,x?(x.term?'<strong>Terminus</strong> · ':'')+(l.code?'code MC '+l.code+' · ':'')+esc(l.t):null)}).join('')}</div>
+ <h2>Quais et adresses · ${z.q.length}</h2><div class="list">${z.q.map(quai).join('')}</div>
+ ${fl?`<div class="sub" style="margin-top:6px">${fl}</div>`:''}
+ <div class="nadr" style="margin-top:6px"><small class="mute">GPS ${z.la}, ${z.lo}</small><button class="btn ghost sm" data-c="${z.la}, ${z.lo}">Copier</button></div>
+ ${po.length?`<h2>Pôle d’échanges</h2>${po.map(poleCard).join('')}`:''}
+ ${ag.length?`<h2>Agence commerciale</h2>${ag.map(agCard).join('')}`:''}
+ ${ut.length?`<h2>UT bus</h2>${ut.map(u=>utCard(u,'même nom de secteur')).join('')}`:''}
+ <h2>Pétale SIA</h2><div class="list">${z.c&&z.p?petHtml(zPet(z)):`<div class="row" style="cursor:default"><div class="t"><b>Pétale SIA</b><small>${z.c?esc(z.c)+' n’est pas sur la carte des pétales (1.9)':'Commune non renseignée'} · voir la carte 1.9</small></div></div>`}</div>
+ ${(()=>{const nb=ZN.filter(x=>x!==z&&!others.includes(x)).map(x=>[x,Math.round(Math.hypot((x.la-z.la)*111000,(x.lo-z.lo)*78000))]).filter(a=>a[1]<=350).sort((a,b)=>a[1]-b[1]).slice(0,8);return nb.length?`<h2>Arrêts à proximité · moins de 350 m</h2><div class="list">${nb.map(([x,d])=>zoneRow(x).replace('<small>','<small>~'+d+' m · ')).join('')}</div>`:''})()}
+ ${others.length?`<h2>Même nom, autre commune</h2><div class="list">${others.map(o=>zoneRow(o)).join('')}</div>`:''}
+ <h2>Cartes</h2><div class="list">${[...new Set(modes.map(m=>({metro:'1.2',tram:'1.5',funi:'1.3',navi:'1.3',rx:'1.3',bus:'1.6'}[m])))].concat(po.length||ag.length?['1.8']:[],'1.9').map(i=>pageRow(PGI(i))).join('')}</div>
+ <div class="hint" style="margin-top:10px">Arrêts, quais et adresses : ${esc(OD.src)} · mise à jour du ${esc(OD.upd.slice(8,10)+'/'+OD.upd.slice(5,7)+'/'+OD.upd.slice(0,4))}.</div>`}
 const COMM=NETR?NETR.communes.map(c=>{const al={'Décines-Charpieu':['Décines'],'Caluire-et-Cuire':['Caluire','Cuire'],'Vaulx-en-Velin':['Vaulx']}[c.n]||[];return {...c,keys:[c.n,...al].map(nk)}}):[];
 function communeOf(name){const k=' '+nk(name)+' ';const m=k.match(/ du (\d)(?:er|e) /);if(m)return COMM.find(c=>c.n==='Lyon '+(m[1]==='1'?'1er':m[1]+'e'));
  return COMM.find(c=>c.keys.some(x=>k.includes(' '+x+' ')))}
@@ -1833,7 +1875,7 @@ function petHtml(c){if(!c)return `<div class="row" style="cursor:default"><div c
  return `<div class="row" onclick="_go('net','pet:${c.p}')"><div class="t"><b>Pétale SIA · ${esc(c.n)}</b><div class="netpet">${one(c.p)}${c.alt?`<div style="margin-top:4px">ou ${one(c.alt)}</div><small class="mute">À cheval sur deux pétales : vérifier sur la carte 1.9.</small>`:''}</div></div><span>›</span></div>`}
 const lbadge=(l,small)=>`<span class="lb${small?' s':''}" style="background:${MODEC[l.m]}">${l.m==='metro'?'M ':''}${esc(l.id)}</span>`;
 const exploit=m=>m==='bus'?NETR.exploit.legers:NETR.exploit.lourds;
-function lineRow(l,extra){return `<div class="row" onclick="_go('net','line:${l.m}:${l.id}')">${lbadge(l)}<div class="t"><b>${esc(MODEN[l.m])} ${esc(l.id)}${l.t?' · '+esc(l.t):''}</b><small>${extra||((l.code?'Code MC '+l.code+' · ':'')+(l.m==='bus'?(utOf(l.ut)?'UT '+utOf(l.ut).t+' ('+l.ut+')':''):(l.stops.length+' arrêts')))}</small></div><span>›</span></div>`}
+function lineRow(l,extra){return `<div class="row" onclick="_go('net','line:${l.m}:${l.id}')">${lbadge(l)}<div class="t"><b>${esc(MODEN[l.m])} ${esc(l.id)}${l.t?' · '+esc(l.t):''}</b><small>${extra||((l.code?'Code MC '+l.code+' · ':'')+(l.m==='bus'?(utOf(l.ut)?'UT '+utOf(l.ut).t+' ('+l.ut+')':'UT non indiquée dans le classeur'):(l.stops.length?l.stops.length+' arrêts':lineZones(l).length+' arrêts (open data)')))}</small></div><span>›</span></div>`}
 function placeRow(P){return `<div class="row" onclick="_go('net','place:${jsq(P.n)}')"><div class="t"><b>${esc(P.n)}</b><small>${P.lines.map(x=>lbadge(x.l,1)).join(' ')}</small></div><span>›</span></div>`}
 function utCard(u,why){const ls=NLINES.filter(l=>l.m==='bus'&&l.ut===u.id);return `<div class="card netc"><div class="nh"><span class="lb" style="background:${MODEC.bus}">${u.id}</span><b>UT ${esc(u.t)}</b>${why?`<small class="mute">${esc(why)}</small>`:''}</div>
  <div class="nadr">${esc(u.addr)} <button class="btn ghost sm" data-c="${esc(u.addr)}">Copier</button></div><small class="mute">${esc(NETR.exploit.legers)} · ${ls.length} lignes</small>
@@ -1850,21 +1892,25 @@ R.net=function(arg){
  if(!kind){
   const T=(k,c,t,d)=>`<button class="bb" style="--c:${c};min-height:104px" onclick="_go('net','${k}')"><b>${t}</b><span>${d}</span></button>`;
   h=`<h1>Réseau</h1><div class="sub">Tape un arrêt, une ligne, une commune ou une UT dans la recherche en haut : tout s’affiche. Sinon, choisis ci-dessous.</div>
-  <div class="bgrid" style="margin-top:12px">${T('modes','var(--navy)','Modes et lignes','métro, tram, funi, Navigône, Rhônexpress, bus')}${T('ut','#5f6587','UT bus','9 unités de transport · lignes · adresses')}${T('ag','var(--acc)','Agences commerciales','5 agences · adresses')}${T('pole','var(--navy)','Pôles d’échanges','10 points de vigilance')}${T('pet','var(--red)','Pétales SIA','5 pétales · Onyx · communes')}${T('maps','var(--amber)','Cartes','plans 1.1 à 1.9')}</div>`;
+  <div class="bgrid" style="margin-top:12px">${T('modes','var(--navy)','Modes et lignes','métro, tram, funi, Navigône, Rhônexpress, bus · '+ZN.length+' arrêts')}${T('ut','#5f6587','UT bus','9 unités de transport · lignes · adresses')}${T('ag','var(--acc)','Agences commerciales','5 agences · adresses')}${T('pole','var(--navy)','Pôles d’échanges','10 points de vigilance')}${T('pet','var(--red)','Pétales SIA','5 pétales · Onyx · communes')}${T('maps','var(--amber)','Cartes','plans 1.1 à 1.9')}</div>`;
  }else if(kind==='modes'){
   const cnt=m=>NLINES.filter(l=>l.m===m).length;
   h=`<h1>Modes et lignes</h1><div class="list">${['metro','tram','funi','navi','rx','bus'].map(m=>`<div class="row" onclick="_go('net','mode:${m}')"><span class="lb" style="background:${MODEC[m]}">${MODEN[m].slice(0,4)}</span><div class="t"><b>${MODEN[m]}</b><small>${cnt(m)} ligne${cnt(m)>1?'s':''} · ${esc(exploit(m).split(' · ')[0])}</small></div><span>›</span></div>`).join('')}</div>`;
  }else if(kind==='mode'){
   const ls=NLINES.filter(l=>l.m===a1);
-  if(a1==='bus'){h=`<h1>Bus · ${ls.length} lignes</h1><div class="sub">${esc(NETR.exploit.legers)} · code MC : ${esc(D.net.chem.bus)}</div>${NUT.map(u=>utCard(u)).join('')}`}
+  if(a1==='bus'){const od=ls.filter(l=>l.od).sort((a,b)=>a.id.localeCompare(b.id,'fr',{numeric:true}));h=`<h1>Bus · ${ls.length} lignes</h1><div class="sub">${esc(NETR.exploit.legers)} · code MC : ${esc(D.net.chem.bus)}</div>${NUT.map(u=>utCard(u)).join('')}${od.length?`<div class="card netc"><div class="nh"><b>Autres lignes · ${od.length}</b><small class="mute">présentes dans les données des arrêts, UT non indiquée dans le classeur</small></div><div class="nchips">${od.map(l=>`<button class="lb s" style="background:${MODEC.bus}" onclick="_go('net','line:bus:${jsq(l.id)}')">${esc(l.id)}</button>`).join('')}</div></div>`:''}`}
   else h=`<h1>${MODEN[a1]}</h1><div class="sub">${esc(exploit(a1))}</div><div class="list">${ls.map(l=>lineRow(l)).join('')}</div>${a1==='navi'?`<div class="hint" style="margin-top:8px">${esc(NETR.navnote)}</div>`:''}${a1==='rx'?`<div class="hint" style="margin-top:8px">${esc(NETR.rx.note)}</div>`:''}`;
  }else if(kind==='line'){
   const l=NLINES.find(x=>x.m===a1&&x.id===a2);if(!l){h='<h1>Ligne introuvable</h1>'}
-  else if(l.m==='bus'){const u=utOf(l.ut);h=`<h1>${lbadge(l)} Bus ${esc(l.id)}</h1><div class="sub">${esc(NETR.exploit.legers)}</div>${u?utCard(u,'dépôt de rattachement de la ligne'):''}<div class="hint">Les arrêts des lignes de bus ne figurent pas dans le classeur. Code MC : ${esc(D.net.chem.bus)}.</div>`}
+  else if(l.m==='bus'||!l.stops.length){const u=utOf(l.ut);const zs=lineZones(l).sort((a,b)=>(a.c||'~').localeCompare(b.c||'~','fr')||a.n.localeCompare(b.n,'fr'));const byc={};zs.forEach(z=>(byc[z.c||'Commune non renseignée']=byc[z.c||'Commune non renseignée']||[]).push(z));
+   h=`<h1>${lbadge(l)} ${esc(MODEN[l.m])} ${esc(l.id)}</h1><div class="sub">${l.m==='bus'?esc(NETR.exploit.legers)+' · code MC : '+esc(D.net.chem.bus):esc(exploit(l.m))}${l.od?'<br>Ligne absente de la liste du classeur (UT non indiquée).':''}</div>${u?utCard(u,'dépôt de rattachement de la ligne'):''}
+   <h2>${zs.length} arrêts · par commune, ordre alphabétique</h2>${zs.length?Object.entries(byc).map(([c,L])=>`<h2 style="margin-top:10px;color:var(--acc)">${esc(c)} · ${L.length}</h2><div class="list">${L.map(z=>zoneRow(z,l)).join('')}</div>`).join(''):'<div class="hint">Aucun arrêt dans les données open data pour cette ligne.</div>'}`}
   else h=`<h1>${lbadge(l)} ${esc(MODEN[l.m])} ${esc(l.id)}</h1><div class="sub">${esc(l.t)}${l.code?' · code MC <b>'+esc(l.code)+'</b>':''}<br>${esc(exploit(l.m))}</div>
-   <h2>${l.stops.length} arrêts · terminus en gras</h2><div class="list">${l.stops.map((s,i,a)=>{const P=NPLACES[nk(s)];const o=P.lines.filter(x=>x.l!==l);return `<div class="row" onclick="_go('net','place:${jsq(s)}')"><span class="num">${i+1}</span><div class="t"><b style="font-weight:${i===0||i===a.length-1?800:500}">${esc(s)}</b>${o.length?`<small>${o.map(x=>lbadge(x.l,1)).join(' ')}</small>`:''}</div><span>›</span></div>`}).join('')}</div>`;
+   <h2>${l.stops.length} arrêts · terminus en gras</h2><div class="list">${l.stops.map((s,i,a)=>{const P=NPLACES[nk(s)];const z=placeZone(s,P,l);const o=z?zLines(z).filter(x=>x!==l):P.lines.filter(x=>x.l!==l).map(x=>x.l);return `<div class="row" onclick="_go('net','place:${jsq(s)}')"><span class="num">${i+1}</span><div class="t"><b style="font-weight:${i===0||i===a.length-1?800:500}">${esc(s)}</b><small>${z&&z.c?esc(z.c)+(o.length?' · ':''):''}${o.slice(0,10).map(x=>lbadge(x,1)).join(' ')}</small></div><span>›</span></div>`}).join('')}</div>`;
  }else if(kind==='place'){
   const P=NPLACES[nk(a1+(a2?':'+a2:''))];const nm=P?P.n:a1;
+  const zb=placeZone(nm,P);
+  if(zb){view.innerHTML=crumbs+zoneView(zb,P,nm);bindCopy();return}
   const po=NETR.poles.filter(p=>has(nm,p.k)),ag=NETR.agences.filter(x=>has(nm,x.k)),ut=NUT.filter(u=>has(nm,[u.t]));
   const c=communeOf(nm);const modes=P?[...new Set(P.lines.map(x=>x.l.m))]:[];
   h=`<h1>${esc(nm)}</h1><div class="sub">${modes.map(m=>MODEN[m]).join(' · ')}${modes.length?' · '+esc(exploit(modes[0]).split(' · ')[0]):''}</div>
@@ -1874,6 +1920,7 @@ R.net=function(arg){
   ${ut.length?`<h2>UT bus</h2>${ut.map(u=>utCard(u,'même nom de secteur')).join('')}`:''}
   <h2>Pétale SIA</h2><div class="list">${petHtml(c)}</div>
   <h2>Cartes</h2><div class="list">${[...new Set(modes.map(m=>({metro:'1.2',tram:'1.5',funi:'1.3',navi:'1.3',rx:'1.3'}[m])))].concat(po.length||ag.length?['1.8']:[],'1.9').map(i=>pageRow(PGI(i))).join('')}</div>`;
+ }else if(kind==='z'){const z=ZN[+a1];h=z?zoneView(z,NPLACES[z.k]):'<h1>Arrêt introuvable</h1>';
  }else if(kind==='ut'){h=`<h1>UT bus</h1><div class="sub">${esc(NETR.exploit.legers)} · zones de la carte 1.6 indicatives</div>${NUT.map(u=>utCard(u)).join('')}<div class="list">${['1.6','1.7'].map(i=>pageRow(PGI(i))).join('')}</div>`}
  else if(kind==='ag'){h=`<h1>Agences commerciales</h1>${NETR.agences.map(agCard).join('')}<div class="list">${['1.7','1.8'].map(i=>pageRow(PGI(i))).join('')}</div>`}
  else if(kind==='pole'){h=`<h1>Pôles d’échanges</h1><div class="sub">La vigilance dépend du contexte, de l’heure, de l’affluence et des faits observés.</div>${NETR.poles.map(p=>`<div onclick="_go('net','place:${jsq(NPLACES[nk(p.n)]?p.n:(Object.values(NPLACES).find(P=>has(P.n,p.k))||{n:p.n}).n)}')" style="cursor:pointer">${poleCard(p)}</div>`).join('')}<div class="list">${pageRow(PGI('1.8'))}</div>`}
@@ -1894,7 +1941,8 @@ function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;const 
 function tokScore(q,toks){let best=0;const pq=phon(q);for(const t of toks){if(t===q)return 3;if(q.length>=2&&t.startsWith(q))best=Math.max(best,2);else if(q.length>=3){const pt=phon(t);if(pt===pq||(pq.length>=3&&pt.startsWith(pq)))best=Math.max(best,2);else if(lev(pq,pt)<=1||(pt.length>pq.length&&lev(pq,pt.slice(0,pq.length))<=1&&pq.length>=4))best=Math.max(best,1)}}return best}
 let NIDX=null;
 function netIdx(){if(NIDX)return NIDX;NIDX=[];if(!NETR)return NIDX;
- Object.values(NPLACES).forEach(P=>NIDX.push({ty:'place',P,toks:P.k.split(' '),go:`_go('net','place:${jsq(P.n)}')`,html:()=>`<b>${esc(P.n)}</b><small>${P.lines.map(x=>lbadge(x.l,1)).join(' ')}</small>`}));
+ ZN.forEach(z=>NIDX.push({ty:'place',toks:z.k.split(' '),go:`_go('net','z:${z.i}')`,html:()=>{const ls=zLines(z);return `<b>${esc(z.n)}</b><small>${esc(z.c||'')}${ls.length?' · ':''}${ls.slice(0,8).map(l=>lbadge(l,1)).join(' ')}${ls.length>8?' +'+(ls.length-8):''}</small>`}}));
+ Object.values(NPLACES).filter(P=>!placeZone(P.n,P)).forEach(P=>NIDX.push({ty:'place',P,toks:P.k.split(' '),go:`_go('net','place:${jsq(P.n)}')`,html:()=>`<b>${esc(P.n)}</b><small>${P.lines.map(x=>lbadge(x.l,1)).join(' ')}</small>`}));
  NLINES.forEach(l=>NIDX.push({ty:'line',l,toks:[norm(l.id)],mw:['metro','tram','bus','funiculaire','funi','navigone','rhonexpress','m','t','c'],go:`_go('net','line:${l.m}:${l.id}')`,html:()=>`<b>${lbadge(l,1)} ${MODEN[l.m]} ${esc(l.id)}</b><small>${l.m==='bus'?(utOf(l.ut)?'UT '+esc(utOf(l.ut).t):''):esc(l.t)+(l.code?' · code MC '+l.code:'')}</small>`}));
  NUT.forEach(u=>NIDX.push({ty:'ut',toks:[norm(u.id),...nk(u.t).split(' '),'ut','depot'],go:`_go('net','ut')`,html:()=>`<b>UT ${esc(u.t)} (${u.id})</b><small>${esc(u.addr)}</small>`}));
  NETR.poles.forEach(p=>{const P=Object.values(NPLACES).find(x=>has(x.n,p.k));NIDX.push({ty:'pole',toks:[...nk(p.n).split(' '),'pole','echanges','vigilance'],go:P?`_go('net','place:${jsq(P.n)}')`:`_go('net','pole')`,html:()=>`<b>Pôle d’échanges ${p.i} · ${esc(p.n)}</b><small>${esc(p.m.join(' · '))}</small>`})});
