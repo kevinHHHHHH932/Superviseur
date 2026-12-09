@@ -131,6 +131,12 @@ nav svg{width:23px;height:23px}
 .tile.t3.live{border-color:#9b8cf0;background:linear-gradient(160deg,rgba(155,140,240,.25),var(--card) 70%)}
 .hubc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:50%;border:6px solid var(--bg);background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;box-shadow:0 6px 20px rgba(211,52,62,.38);z-index:2;padding:0}
 .hubc svg{width:34px;height:34px}.hubc span{font-weight:800;font-size:12.5px;letter-spacing:.2px}.hubc:active{transform:translate(-50%,-50%) scale(.95)}
+.astrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12.5px}.astrp>span{color:var(--mute)}.astrp code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:12px;word-break:break-word}
+.btn.sm{padding:4px 10px;font-size:12.5px;min-height:0}
+.astrm{padding:12px 14px;margin:8px 0}.astrm .mt{color:var(--acc);display:block;margin-bottom:6px}.astrm .kv{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}.astrm .kv>span{color:var(--acc);font-weight:700}.astrm small{display:block;margin-top:6px}
+.astrm small{color:var(--mute)}.astrck{padding:12px 14px;margin-top:14px}.astrck .ckt{font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between}.astrck .ckt small{color:var(--mute);font-weight:600}
+.ckr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}.ckr input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.row2 .f{width:100%}
 .hubl{text-align:center;color:var(--mute);font-size:12.5px;margin:10px 0 4px}.hubl b{color:var(--ink)}
 .tlbox textarea{min-height:190px;font-size:17px;line-height:1.45}
 .dict{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px}.dict i{font-style:normal;font-size:20px}.dict small{display:block;color:var(--mute);font-size:12px}
@@ -385,12 +391,13 @@ document.addEventListener('DOMContentLoaded',boot);
 window.__svStart=()=>start();
 function start(){
 const D=window.APPDATA, S=window.STATIC, PAGES=D.pages;
+const PGI=id=>PAGES.find(d=>d.id===id)||PAGES[0];
 const $=s=>document.querySelector(s), view=$('#view');
 const MEM={};
 const lget=(k,d)=>{try{const v=localStorage.getItem('pcs.'+k);if(v!==null)return JSON.parse(v)}catch(e){}return k in MEM?MEM[k]:d};
 const lset=(k,v)=>{MEM[k]=v;try{localStorage.setItem('pcs.'+k,JSON.stringify(v))}catch(e){try{const t=document.getElementById('toast');t.textContent='⚠ Stockage plein : exporte (Réglages) puis vide le journal';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),6000)}catch(_){}}};
-const SK=['favs','vac','tclLvl','annCat','ck','log','lastPage','inc','pce'];
-const store={get:lget,set(k,v){lset(k,v);if(window.__svChanged&&['inc','log','pce','ck','favs','vac','tclLvl','name'].includes(k))window.__svChanged();if(SK.includes(k)){stamp=Math.max(Date.now(),seen+1);schedulePush()}}};
+const SK=['favs2','vac','tclLvl','annCat','ck','log','lastPage','inc','pce'];
+const store={get:lget,set(k,v){lset(k,v);if(window.__svChanged&&['inc','log','pce','ck','favs2','vac','tclLvl','name'].includes(k))window.__svChanged();if(SK.includes(k)){stamp=Math.max(Date.now(),seen+1);schedulePush()}}};
 let remote=null,pushT=null,writing=false,dirty=false,pending=false,stamp=0,seen=0;const pushed=new Set();
 function setSync(s){const e=$('#sync');if(!e)return;e.textContent=s==='ok'?'● Synchro':s==='err'?'● Hors ligne':s==='wait'?'● Connexion…':'● Local';e.className='sync '+s}
 function snapState(){const o={};SK.forEach(k=>{const v=lget(k,undefined);if(v!==undefined)o[k]=v});o._t=Math.max(stamp,seen+1);return o}
@@ -423,7 +430,7 @@ function syncInit(){
      SK.forEach(k=>{if(k in d&&k!=='log'&&k!=='inc'&&!(k==='pce'&&!first&&(pending||writing)))lset(k,d[k])});lset('log',L);lset('inc',I);
      first=false;stamp=Math.max(Date.now(),seen+1);push()}
    else SK.forEach(k=>{if(k in d)lset(k,d[k])});
-   favs.clear();(lget('favs',[])||[]).forEach(p=>favs.add(p));
+   favs.clear();(lget('favs2',[])||[]).forEach(p=>favs.add(p));
    setSync('ok');refresh();
   },e=>setSync('err'));
  }catch(e){setSync('local')}})();
@@ -453,7 +460,7 @@ const ICONS={
  fiches:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
  log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
 const TABS=[['home','Accueil'],['ann','Annuaire'],['fiches','Mémo'],['log','Journal']];
-const TABOF={settings:'fiches',tell:'home',voice:'home',memo:'fiches',home:'home',inc:'home',isis:'home',act:'home',pce:'home',msg:'home',ann:'ann',radio:'fiches',fiches:'fiches',refl:'fiches',book:'fiches',codes:'fiches',gloss:'fiches',log:'log',check:'log'};
+const TABOF={settings:'fiches',sup:'fiches',astr:'fiches',tell:'home',voice:'home',memo:'fiches',home:'home',inc:'home',isis:'home',act:'home',pce:'home',msg:'home',ann:'ann',radio:'fiches',fiches:'fiches',refl:'fiches',book:'fiches',codes:'fiches',gloss:'fiches',log:'log',check:'log'};
 function navHtml(){return TABS.map(([k,l])=>`<button data-t="${k}">${ICONS[k]}<span>${l}</span></button>`).join('')}
 function goTab(t){go(t,undefined,{reset:1})}
 $('#bot').innerHTML=navHtml();
@@ -470,7 +477,7 @@ function updBack(){const b=$('#hback');if(b)b.classList.toggle('on',cur!=='home'
 window._back=goBack;window._state=()=>({cur,arg:JSON.stringify(curArg),n:navStack.length});
 $('#hback').onclick=()=>goBack();
 window.addEventListener('popstate',()=>{if(cur!=='home')goBack()});
-window._go=(k,a)=>go(k,a);
+window._go=(k,a,o)=>go(k,a,o);
 function tick(){const d=new Date();$('#hclk').textContent=hhmm(d);const c=$('#clk');if(c)c.textContent=hhmm(d);document.querySelectorAll('[data-since]').forEach(e=>e.textContent=since(e.dataset.since))}
 tick();setInterval(tick,20000);
 // segments
@@ -480,7 +487,8 @@ function seg(group,k){return `<div class="seg">${SEGS[group].map(([s,l])=>`<butt
 window._seg=(g,s)=>{store.set(SEGKEY[g],s);go(s)};
 // viewer
 let vp=1,zoom=false;
-const favs=new Set(store.get('favs',[]));
+if(lget('favs2',undefined)===undefined)lset('favs2',(lget('favs',[])||[]).map(p=>p>=36?p+4:p));
+const favs=new Set(store.get('favs2',[]));
 function openPage(p){vp=p;const d=PAGES[p-1];$('#vimg').removeAttribute('src');window._svImg(p).then(u=>{if(vp===p)$('#vimg').src=u}).catch(()=>toast('Image indisponible hors ligne'));
  $('#vt').textContent=(d.id?d.id+' · ':'')+(d.title||'Page '+p)+'  —  p. '+p;$('#vfav').textContent=favs.has(p)?'★':'☆';
  $('#viewer').classList.add('on');$('#vbody').scrollTo(0,0);store.set('lastPage',p)}
@@ -488,7 +496,7 @@ window._open=openPage;
 $('#vclose').onclick=()=>{$('#viewer').classList.remove('on')};
 $('#vprev').onclick=()=>{if(vp>1)openPage(vp-1)};$('#vnext').onclick=()=>{if(vp<PAGES.length)openPage(vp+1)};
 $('#vzoom').onclick=()=>{zoom=!zoom;$('#vbody').classList.toggle('zoom',zoom)};
-$('#vfav').onclick=()=>{favs.has(vp)?favs.delete(vp):favs.add(vp);store.set('favs',[...favs]);$('#vfav').textContent=favs.has(vp)?'★':'☆';toast(favs.has(vp)?'Ajouté aux favoris':'Retiré des favoris')};
+$('#vfav').onclick=()=>{favs.has(vp)?favs.delete(vp):favs.add(vp);store.set('favs2',[...favs]);$('#vfav').textContent=favs.has(vp)?'★':'☆';toast(favs.has(vp)?'Ajouté aux favoris':'Retiré des favoris')};
 document.addEventListener('keydown',e=>{if(!$('#viewer').classList.contains('on'))return;if(e.key==='Escape')$('#vclose').click();if(e.key==='ArrowRight')$('#vnext').click();if(e.key==='ArrowLeft')$('#vprev').click()});
 let tx=null;$('#vbody').addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
 $('#vbody').addEventListener('touchend',e=>{if(tx===null||zoom)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>80){dx<0?$('#vnext').click():$('#vprev').click()}tx=null});
@@ -522,6 +530,7 @@ R.home=function(){
   <button class="hubc" id="hubtell" aria-label="Raconter un incident"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Raconter</span></button>
  </div>
  <div class="hubl">Touche <b>Raconter</b> et décris l'incident comme il vient : la fiche se remplit.</div>
+ ${astrRappel()}
  ${open.length?`<h2>Incidents en cours · ${open.length}</h2><div class="incs">${open.map(o=>`<div class="inccard"><div class="it"><span class="dot"></span><div><b>${esc(o.title)}</b><small>${esc(where(o)||'lieu à préciser')} · ${esc((o.f&&o.f.heure)||o.h)}</small></div></div>
   <div class="ia"><button class="bgo" data-cont="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>Continuer</button><button class="bstop" data-stop="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>Clôturer</button></div></div>`).join('')}</div>`:''}
  <h2>Compléments</h2>
@@ -638,7 +647,7 @@ function stepHtml(s,st){const n=s.n,end=n==='■';const v=st[n];
 function guideHtml(c,st){const L=c.logi&&LG[c.logi];
  if(!L)return `<div class="card"><b>Pas de logigramme dédié dans le classeur pour ce fait.</b><div class="sub" style="margin-top:4px">Traite selon la situation, puis rédige la FI avec la trame générique (onglet Message MC).</div></div>
   <h2>Règles de rédaction de la FI</h2><div class="list">${D.fi.regles.map(t=>`<div class="row" style="cursor:default"><div class="t">${esc(t)}</div></div>`).join('')}</div>
-  <div class="list" style="margin-top:10px">${pageRow(PAGES[19])}${pageRow(PAGES[20])}${pageRow(PAGES[44],'Fiche réflexe d\'orientation')}</div>`;
+  <div class="list" style="margin-top:10px">${pageRow(PGI('3.1'))}${pageRow(PGI('3.2'))}${pageRow(PGI('7.1'),'Fiche réflexe d\'orientation')}</div>`;
  const P=PAGES.find(d=>d.id===c.logi);const done=L.steps.filter(s=>st[s.n]).length;
  return `<div class="card trig"><span class="pill">DÉCLENCHEUR</span> <b>${esc(L.trig)}</b><span class="sub" style="float:right">${done}/${L.steps.filter(s=>s.n!=='■').length}</span></div>
  <div class="lgs">${L.steps.map(s=>stepHtml(s,st)).join('')}</div>
@@ -740,7 +749,7 @@ function mcHtml(o,c){const L=mcList(c);const cur=curTpl(L,o,c);const v=(o.mc&&o.
  <div class="btns"><button class="btn" id="mccp">Copier</button>${o.mc&&o.mc.man?'<button class="btn ghost" id="mcre">Régénérer</button>':''}</div>
  ${cur.m.qualif?`<div class="hint">Qualification : ${esc(cur.m.qualif)}</div>`:''}
  ${x.bp&&x.bp.length?`<details><summary>Bonnes pratiques (${x.bp.length})</summary><ul>${x.bp.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}`}
-function tclHtml2(o,c){const t=o.tcl||{};if(!tclLv(c)&&c.row&&!t.force&&!t.lv)return `<div class="hint warn">Classification : <b>pas de message TCL</b> pour ce fait (fiche 5.1 : sans classement, pas de SMS). À envoyer seulement en cas d'aggravation.</div><div class="btns"><button class="btn ghost" id="tcforce">Rédiger un TCL quand même</button></div>`;
+function tclHtml2(o,c){const t=o.tcl||{};if(!tclLv(c)&&c.row&&!t.force&&!t.lv)return `<div class="hint warn">Classification : <b>pas de message TCL</b> pour ce fait (fiche 5.5 : sans classement, pas de SMS). À envoyer seulement en cas d'aggravation.</div><div class="btns"><button class="btn ghost" id="tcforce">Rédiger un TCL quand même</button></div>`;
  const lv=t.lv||tclLv(c)||'TCL1';const T=S.tcl[lv];const f=o.f||{};
  let dl='';if(f.heure){const [h,m]=f.heure.split(':').map(Number);const b=new Date();b.setHours(h,m,0,0);const add=n=>hhmm(new Date(b.getTime()+n*60000));if(T.sms)dl+=`SMS avant <b>${add(T.sms)}</b>`;if(T.mail)dl+=` · mail avant <b>${add(T.mail)}</b>`}
  return `${!tclLv(c)&&c.row?'<div class="hint warn">Classification : pas de message TCL prévu pour ce fait. À envoyer seulement en cas d\'aggravation.</div>':''}
@@ -1368,7 +1377,7 @@ R.pce=function(){
   <h2>Évènement programmé ?</h2>
   <div class="acts">${PC.decl.map(([k,t,d],i)=>`<button class="act ${i?'crise':'pcev'}" data-i="${i}"><span class="ic">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
   ${p?`<h2>Dernier PC</h2><div class="card"><b>${esc(p.label)}</b>${p.ev?' · '+esc(p.ev):''}<div class="sub">${esc(p.h)} → ${esc(p.endH||'')}</div></div>`:''}
-  <div class="list" style="margin-top:10px">${[40,41,42].map(n=>pageRow(PAGES[n-1])).join('')}</div>`;
+  <div class="list" style="margin-top:10px">${['6.1','6.2','6.3'].map(i=>pageRow(PGI(i))).join('')}</div>`;
   view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const n=new Date();const ev=$('#pev').value.trim();
    const np={id:n.getTime().toString(36)+Math.random().toString(36).slice(2,6),type:i?'PCC':'PCE',label:PC.decl[i][1],ev,start:n.toISOString(),h:hhmm(n),ck:{},notes:[],status:'open'};
    store.set('pce',np);addLog('Ouverture '+np.label+(ev?' — '+ev:''));pt=1;R.pce();window.scrollTo(0,0)});
@@ -1386,7 +1395,7 @@ R.pce=function(){
   <div class="list" style="margin-top:10px">${ns.length?ns.slice().reverse().map(n=>`<div class="log"><span class="h">${esc(n.h)}</span><span class="x">${esc(n.t)}</span></div>`).join(''):'<div class="empty">Aucune note.</div>'}</div>
   <button class="btn ghost sm" style="margin-top:8px" id="pcp">Copier la main courante du PC</button>`}
  if(pt===4)body=`<h2>Envoyer la main courante · fermer <span class="pill">${cnt('c')}/${PC.clot.length}</span></h2><div class="list">${PC.clot.map((t,i)=>cb('c'+i,(i+1)+'. '+t)).join('')}</div>
-  <div class="list" style="margin-top:10px">${pageRow(PAGES[41])}</div>
+  <div class="list" style="margin-top:10px">${pageRow(PGI('6.3'))}</div>
   <div class="card closebox"><b>Clôturer le ${esc(p.label)}</b><label class="l">Heure de clôture</label><input class="f" id="pch" type="time" value="" style="max-width:160px"><div class="sub">Vide = heure actuelle au moment de la clôture</div>
   <button class="btn red" id="pclose" style="width:100%;margin-top:12px;padding:14px">Confirmer la clôture</button></div>`;
  view.innerHTML=` <div class="inchead" style="margin-top:10px"><div><div class="sub">ouvert à <span class="mono">${esc(p.h)}</span> · ${esc(PC.team)} · <b class="mono" style="color:var(--acc)">${esc(PC.ind)}</b></div><h1>${esc(p.label)}</h1>${p.ev?`<div class="sub">${esc(p.ev)}</div>`:''}</div>
@@ -1459,7 +1468,7 @@ R.msg=function(){
  <div class="cols" style="margin-top:6px"><div><h2>Message TCL</h2>${tclHtml()}
  <h2>Règles d'envoi</h2><div class="list">${S.tclRegles.map(t=>`<div class="row" style="cursor:default"><div class="t">${esc(t)}</div></div>`).join('')}</div>
  <h2>Appel de l'astreinte SYTRAL</h2><div class="list">${S.appelSytral.map(t=>`<div class="row" style="cursor:default"><div class="t">${esc(t)}</div></div>`).join('')}</div>
- <div class="list" style="margin-top:10px">${[28,29,30].map(p=>pageRow(PAGES[p-1])).join('')}</div></div>
+ <div class="list" style="margin-top:10px">${['4.1','4.2','4.3'].map(i=>pageRow(PGI(i))).join('')}</div></div>
  <div><h2>Messages main courante</h2><input class="f" id="mcq" placeholder="Filtrer : blessure, colis, tags…">
  <div class="list" style="margin-top:8px" id="mcl">${mcList.map(d=>`<div class="row" data-id="${d.id}" data-s="${norm(d.title+' '+d.sub+' '+(D.mc[d.id]?D.mc[d.id].tpls.map(t=>t.label+' '+t.text).join(' '):''))}"><span class="num">${d.id}</span><div class="t"><b>${esc(d.title)}</b><small>${D.mc[d.id]?D.mc[d.id].tpls.length:0} modèle(s)</small></div><span style="color:var(--mute)">›</span></div>`).join('')}</div>
  <div id="mcz"></div></div></div>`;
@@ -1474,8 +1483,9 @@ R.memo=function(){
   ['msg','var(--navy)','Messages','modèles MC · message TCL','<path d="M4 5h16v11H8l-4 4z"/>'],
   ['radio','var(--acc)','Radio · Onyx','pétales, SSI, codage TETRA','<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1"/><path d="M12 13v8"/>'],
   ['codes','var(--amber)','Codes MC','lignes, terminus, cheminement','<path d="M8 6 3 12l5 6M16 6l5 6-5 6"/>'],
+  ['sup','var(--red)','Superviseur','astreintes, validation FI, journaux, PCE','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
   ['check','var(--ok)','Check-lists','prise de poste, journaux, clôture','<path d="M4 12l5 5L20 6"/>'],
-  ['book','var(--navy)','Classeur','les 100 pages','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'],
+  ['book','var(--navy)','Classeur','toutes les pages','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'],
   ['gloss','var(--mute)','Glossaire','sigles et abréviations','<path d="M4 6h16M4 12h10M4 18h7"/>'],
   ['log','var(--acc)','Journal de vacation','notes libres','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
   ['settings','var(--mute)','Réglages','sauvegarde, verrouillage, version','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>']];
@@ -1485,7 +1495,7 @@ R.memo=function(){
 };
 // ================= SYNCHRONISATION (GitHub privé, chiffré de bout en bout)
 const GH={file:'superviseur-sync.json'};
-const SYNCK=['inc','log','pce','ck','favs','vac','tclLvl','name'];
+const SYNCK=['inc','log','pce','ck','favs2','vac','tclLvl','name'];
 const ghCfg=()=>{try{return JSON.parse(localStorage.getItem('sv.sync')||'null')}catch(e){return null}};
 let syncBusy=false,syncTimer=null,syncState='off',syncLast=lget('syncLast',null);
 function syncUi(){const b=$('#syncbtn');if(!b)return;const c=ghCfg();
@@ -1529,7 +1539,7 @@ async function syncNow(manual){const c=ghCfg();if(!c){if(manual)go('settings');r
     if(!(p.status===200||p.status===201))throw new Error(p.status===401?'jeton refusé':p.status===403||p.status===404?'droits insuffisants sur le dépôt':'GitHub '+p.status)}
    const now={};SYNCK.forEach(k=>{const v=lget(k,undefined);if(v!==undefined)now[k]=v});
    const fin=JSON.stringify(now)===JSON.stringify(loc)?m:merge3(loc,now,m);
-   SYNCK.forEach(k=>{if(k in fin)lset(k,fin[k])});favs.clear();(lget('favs',[])||[]).forEach(p=>favs.add(p));
+   SYNCK.forEach(k=>{if(k in fin)lset(k,fin[k])});favs.clear();(lget('favs2',[])||[]).forEach(p=>favs.add(p));
    try{localStorage.setItem('sv.base',JSON.stringify(m))}catch(e){}syncLast=Date.now();if(fin!==m)window.__svChanged();lset('syncLast',syncLast);syncState='ok';
    if(manual)toast('Synchronisé');refresh();return}
   throw new Error('conflit répété')}
@@ -1557,7 +1567,7 @@ function bindSyncSettings(){const s=$('#ghsave');if(!s)return;
  const o=$('#ghoff');if(o)o.onclick=()=>{localStorage.removeItem('sv.sync');localStorage.removeItem('sv.base');syncState='off';syncUi();R.settings()}}
 
 R.settings=function(){
- const keys=['inc','log','pce','ck','favs','vac','tclLvl','name','dark'];
+ const keys=['inc','log','pce','ck','favs2','vac','tclLvl','name','dark'];
  view.innerHTML=`<h1>Réglages</h1>
  <div class="card"><label class="l" style="margin-top:0">Ton nom ou indicatif (affiché sur l'accueil)</label><input class="f" id="sname" value="${esc(lget('name',''))}" placeholder="Ex. : ton indicatif radio"></div>
  <h2>Sauvegarde</h2><div class="card"><div class="sub">Tes incidents, ton journal et tes check-lists restent sur cet appareil. Sans synchronisation GitHub, tu peux aussi exporter ici puis importer sur l'autre appareil.</div>
@@ -1577,7 +1587,7 @@ R.settings=function(){
 
 R.refl=function(){
  const fams={};LOGIS.forEach(d=>(fams[d.sub]=fams[d.sub]||[]).push(d));
- view.innerHTML=seg('fiches','refl')+`<div class="list">${pageRow(PAGES[44],'Fiche réflexe d\'orientation · légende')}</div>
+ view.innerHTML=seg('fiches','refl')+`<div class="list">${pageRow(PGI('7.1'),'Fiche réflexe d\'orientation · légende')}</div>
  ${Object.entries(fams).map(([f,ls])=>`<h2>${esc(f)}</h2><div class="grid">${ls.map(d=>{const n=PAGES.filter(m=>m.of===d.id).length;return `<button class="tile" onclick="_go('reflx','${d.id}')"><span class="k">${d.id}</span><b>${esc(d.title)}</b><span>${n} message${n>1?'s':''} MC</span></button>`}).join('')}</div>`).join('')}`;
 };
 R.reflx=function(id){
@@ -1593,7 +1603,7 @@ R.reflx=function(id){
 TABOF.reflx='fiches';
 R.book=function(){
  const groups={};PAGES.forEach(d=>{if(['notes','cover','divider'].includes(d.kind))return;const k=d.part||0;(groups[k]=groups[k]||[]).push(d)});
- view.innerHTML=seg('fiches','book')+`<div class="sub">Les 100 pages du classeur imprimé. Glisse à gauche ou à droite pour tourner les pages.</div>
+ view.innerHTML=seg('fiches','book')+`<div class="sub">Les 104 pages du classeur imprimé. Glisse à gauche ou à droite pour tourner les pages.</div>
  ${Object.keys(groups).sort((a,b)=>(a==0?99:a)-(b==0?99:b)).map(k=>`<h2>${k==0?'Généralités et annexes':'Partie '+k+' · '+PN[k]}</h2><div class="list">${groups[k].map(d=>pageRow(d)).join('')}</div>`).join('')}`;
 };
 R.codes=function(){
@@ -1602,12 +1612,12 @@ R.codes=function(){
  <div class="list"><table class="tb"><tr><th>Ligne</th><th>Code</th><th>Terminus</th></tr>${S.codes.map(r=>`<tr><td><b>${r[1]}</b><br><small class="sub">${r[0]}</small></td><td class="m">${r[2]}</td><td>${esc(r[3])}</td></tr>`).join('')}</table></div></div><div>
  <h2 style="margin-top:4px">Cheminement de la FI</h2><div class="list">${S.cheminement.map(t=>`<div class="row" style="cursor:default"><div class="t">${esc(t)}</div></div>`).join('')}</div>
  <h2>Phrases à copier</h2>${S.phrases.map(([t,p])=>`<div class="card" style="margin-bottom:8px"><b>${esc(t)}</b><div class="out">« ${esc(p)} »</div><button class="btn sm" style="margin-top:8px" data-p="${esc('« '+p+' »')}">Copier</button></div>`).join('')}
- <div class="list" style="margin-top:10px">${[20,22,24,25].map(p=>pageRow(PAGES[p-1])).join('')}</div></div></div>`;
+ <div class="list" style="margin-top:10px">${['3.1','3.3','3.5','3.6'].map(i=>pageRow(PGI(i))).join('')}</div></div></div>`;
  view.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>copy(b.dataset.p));
 };
 R.gloss=function(){
  view.innerHTML=seg('fiches','gloss')+`<div class="list">${S.glossaire.map(([s,d])=>`<div class="row" style="cursor:default"><span class="num" style="min-width:120px">${esc(s)}</span><div class="t">${esc(d)}</div></div>`).join('')}</div>
- <div class="list" style="margin-top:10px">${pageRow(PAGES[98])}</div>`;
+ <div class="list" style="margin-top:10px">${pageRow(PGI('A'))}</div>`;
 };
 // ================= CONTACTS
 const ANN=D.ann.map(a=>({...a,s_:norm(a.c+' '+a.s+' '+a.l+' '+a.n.join(' ')+' '+a.n.map(n=>fmtTel(n).s).join(' '))}));
@@ -1644,7 +1654,7 @@ R.ann=function(arg){
  if(!side){
  body=`<h1>Annuaire</h1><input class="f" id="aq" placeholder="Chercher partout : nom, service, commune, numéro, ETARE…" value="${esc(pre)}" style="margin-top:10px">
   <div id="ares"></div><div id="aside" class="bgrid two" style="margin-top:12px">${['int','ext'].map(k=>{const n=sideCats(k).reduce((t,c)=>t+catRows(c).length,0);return `<button class="bb fam2" style="--c:${k==='int'?'var(--acc)':'var(--navy)'}" data-side="${k}">${svgI(k==='int'?'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<b>${k==='int'?'Interne':'Externe'}</b><span>${esc(ASIDE[k].d)} · ${n} contacts</span></button>`}).join('')}</div>
-  <h2>Répertoire du classeur</h2><div class="list">${[92,93,94,95,96,97,98].map(p=>pageRow(PAGES[p-1])).join('')}</div>`;
+  <h2>Répertoire du classeur</h2><div class="list">${['8.1','8.2','8.3','8.4','8.5','8.6','8.7'].map(i=>pageRow(PGI(i))).join('')}</div>`;
  }else if(!cat){
   body=`<h1>${esc(ASIDE[side].t)}</h1><input class="f" id="aq" placeholder="Chercher dans l'annuaire ${side==='int'?'interne':'externe'}…" style="margin-top:10px"><div id="ares"></div>
   <div id="aside">${ASIDE[side].g.map(([g,cs],gi)=>`<h2>${esc(g)}</h2><div class="bgrid">${cs.filter(c=>catRows(c).length).map(c=>`<button class="bb" style="--c:${side==='int'?'var(--acc)':'var(--navy)'};min-height:84px" data-cat="${esc(c)}"><span class="cnt">${catRows(c).length}</span><b style="padding-right:30px">${esc(cname(c))}</b></button>`).join('')}</div>`).join('')}</div>`;
@@ -1675,7 +1685,7 @@ R.radio=function(){
  <div class="list">${S.tetra.map((t,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t">${esc(t)}</div></div>`).join('')}</div>
  ${S.tconf?`<h2>Changer de conf.</h2><div class="list">${S.tconf.map((t,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t">${esc(t)}</div></div>`).join('')}</div>`:''}
  ${S.tacc?`<div class="hint" style="margin-top:8px">Revenir à l'« Accueil » : <b>${esc(S.tacc)}</b></div>`:''}
- <div class="list" style="margin-top:10px">${[15,92,93].map(p=>pageRow(PAGES[p-1])).join('')}</div>
+ <div class="list" style="margin-top:10px">${['1.9','8.1','8.2'].map(i=>pageRow(PGI(i))).join('')}</div>
  </div></div>`;
 };
 // ================= VACATION
@@ -1697,6 +1707,75 @@ R.log=function(){
  $('#lclr').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){store.set('log',[]);R.log();toast('Journal vidé · les incidents sont conservés')}else{b.dataset.c='1';b.textContent='Confirmer : tout effacer ?';b.classList.add('confirm');setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Nouvelle vacation';b.classList.remove('confirm')}},4000)}};
  view.querySelectorAll('#ll [data-i]').forEach(b=>b.onclick=()=>{const x=store.get('log',[])[+b.dataset.i];copy(x.h+'  '+x.t)});
  view.querySelectorAll('#ll [data-d]').forEach(b=>b.onclick=()=>{const l=store.get('log',[]);l.splice(+b.dataset.d,1);store.set('log',l);R.log()});
+};
+
+// ---------- ASTREINTES (fiche 5.4) ----------
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}
+function astrFri(){const d=new Date();d.setHours(12,0,0,0);const k=(5-d.getDay()+7)%7;d.setDate(d.getDate()+k);return d} // vendredi à venir (ou aujourd'hui)
+function astrWeek(){const f=astrFri();return f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0')}
+function dfr(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+function astrState(){return lget('astr.'+astrWeek(),{})}
+function astrRappel(){const A=S.astr;if(!A)return '';const d=new Date(),wd=d.getDay(),h=d.getHours();
+ const st=astrState();let k=null,t='';
+ if(wd===3&&h>=4&&h<20){k='mer';t='Mercredi : mise à jour et diffusion des astreintes'}
+ else if(wd===5&&h>=4&&h<16){k='ven';t='Vendredi 12h00 : bascule des astreintes'}
+ if(!k)return '';const L=k==='mer'?A.ckMer:A.ckVen;const n=L.filter((_,i)=>st[k+i]).length;const ok=n===L.length;
+ return `<button class="rowtell" style="margin-top:10px" onclick="_go('astr','${k}')"><span class="hubm" style="background:${ok?'var(--ok)':'var(--amber)'}">${ok?'✓':'⏰'}</span><span><b>${t}</b><small>${ok?'Check-list terminée':n+' / '+L.length+' faits'}</small></span><span style="margin-left:auto;color:var(--mute)">›</span></button>`}
+
+R.sup=function(){
+ const st=astrState(),A=S.astr;const pr=(L,k)=>L?L.filter((_,i)=>st[k+i]).length+' / '+L.length:'';
+ const ck=store.get('ck',{});const cday=ck._d===vacKey();const cn=k=>{const cl=S.checklists[k];return cl?(cday?cl.items.filter((_,i)=>ck[k+i]).length:0)+' / '+cl.items.length:''};
+ const tile=(go,c,t,d)=>`<button class="bb" style="--c:${c};min-height:110px" onclick="${go}"><b>${t}</b><span>${d}</span></button>`;
+ const res=['5.1','5.2','5.3'].map(PGI);
+ view.innerHTML=`<h1>Superviseur</h1><div class="sub">Partie 5 du classeur · outils du superviseur chef de salle</div>
+ <div class="bgrid" style="margin-top:12px">
+ ${tile("_go('astr','mer')",'var(--red)','Astreintes · mercredi','matrice + 2 mails · '+pr(A&&A.ckMer,'mer'))}
+ ${tile("_go('astr','ven')",'var(--red)','Astreintes · vendredi 12h','bascule + distribution · '+pr(A&&A.ckVen,'ven'))}
+ ${tile("_go('check')",'var(--ok)','Valider les FI','check-list '+cn('validation'))}
+ ${tile("_go('check')",'var(--ok)','Journaux PCS','check-list '+cn('journaux'))}
+ ${tile("_go('pce')",'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture')}
+ ${tile("_open("+PGI('2.1').p+")",'var(--acc)','Prise de poste opérateur','fiche 2.1 · check-list '+cn('prise'))}
+ </div>
+ <h2>Fiches de la partie 5</h2><div class="list">${['5.1','5.2','5.3','5.4','5.5','5.6'].map(i=>pageRow(PGI(i))).join('')}</div>
+ <h2>Partie 6 · PC Événementiel / PC Crise</h2><div class="list">${['6.1','6.2','6.3'].map(i=>pageRow(PGI(i))).join('')}</div>`;
+};
+R.astr=function(arg){const A=S.astr;if(!A){view.innerHTML='<h1>Astreintes</h1><div class="hint">Contenu indisponible : mets à jour l\'appli.</div>';return}
+ const wd=new Date().getDay();const tab=arg||(wd===5||wd===6?'ven':'mer');
+ const f=astrFri(),f2=new Date(f);f2.setDate(f.getDate()+7);
+ const st=astrState();
+ const ck=(k,L,title)=>`<div class="card astrck"><div class="ckt">${esc(title)} <small>${L.filter((_,i)=>st[k+i]).length} / ${L.length}</small></div>${L.map((t,i)=>`<label class="ckr"><input type="checkbox" data-ck="${k+i}" ${st[k+i]?'checked':''}><span>${md(t)}</span></label>`).join('')}</div>`;
+ const pathRow=(lab,pth)=>`<div class="astrp"><span>${esc(lab)}</span><code>${esc(pth)}</code><button class="btn ghost sm" data-cp="${esc(pth)}">Copier</button></div>`;
+ let body='';
+ if(tab==='mer'){
+  body=`<div class="hint">${A.perio.map(md).join('<br>')}</div>
+  <h2>1 · Mettre à jour la matrice</h2><div class="list">${A.maj.map((m,i)=>`<div class="row" style="cursor:default;align-items:flex-start"><span class="num">${i+1}</span><div class="t"><div>${md(m.t)}</div>${m.path?pathRow('Chemin',m.path):''}${m.path2?pathRow(m.path2l||'Infos à jour',m.path2):''}${m.note?`<small>${md(m.note)}</small>`:''}</div></div>`).join('')}</div>
+  <h2>2 · Diffuser par mail (2 mails distincts)</h2>
+  <div class="row2"><div><label class="l">Du (vendredi)</label><input class="f" type="date" id="ad1" value="${f.toISOString().slice(0,10)}"></div><div><label class="l">Au</label><input class="f" type="date" id="ad2" value="${f2.toISOString().slice(0,10)}"></div></div>
+  ${A.mails.map((m,i)=>`<div class="card astrm"><b class="mt">${esc(m.title)}</b>
+   <div class="kv"><span>Objet</span><div><span class="aobj" data-o="${esc(m.obj)}"></span> <button class="btn ghost sm" data-cpo="${i}">Copier</button></div></div>
+   <div class="kv"><span>À</span><div>${m.to.map(esc).join('<br>')} <button class="btn ghost sm" data-cp="${esc(m.to.join('; '))}">Copier</button></div></div>
+   <div class="kv"><span>Cc</span><div>${m.cc.map(esc).join(', ')}</div></div>
+   <div class="kv"><span>PJ</span><div>${m.pj.map(md).join('<br>')}</div></div>
+   ${m.note?`<small class="mute">${md(m.note)}</small>`:''}<small class="mute">Reprendre le modèle du dernier mail de diffusion.</small></div>`).join('')}
+  ${ck('mer',A.ckMer,'Check-list du mercredi')}`;
+ }else{
+  body=`<div class="hint warn"><b>IMPORTANT : la bascule doit être effectuée tous les vendredis à midi.</b></div>
+  <h2>1 · Modifier les transferts d'appel</h2><div class="list">${A.transf.map((t,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t"><div>${md(t)}</div></div></div>`).join('')}</div>
+  <h2>2 · Vérifier la bascule</h2><div class="hint">${md(A.verif)}</div>
+  <h2>3 · Imprimer et distribuer (3 exemplaires)</h2><div class="list">${A.distrib.map(([a,b])=>`<div class="row" style="cursor:default"><div class="t"><b>${md(a)}</b><small>${md(b)}</small></div></div>`).join('')}</div>
+  ${ck('ven',A.ckVen,'Check-list du vendredi')}`;
+ }
+ const p54=PAGES.find(d=>d.id==='5.4'&&/astreinte/i.test(d.title));
+ view.innerHTML=`<h1>Astreintes</h1><div class="sub">Semaine du vendredi ${dfr(f)} · fiche 5.4</div>
+ <div class="seg" style="margin:10px 0"><button class="${tab==='mer'?'on':''}" onclick="_go('astr','mer',{noPush:1})">Mercredi · diffusion</button><button class="${tab==='ven'?'on':''}" onclick="_go('astr','ven',{noPush:1})">Vendredi 12h · bascule</button></div>
+ ${body}${p54?`<div class="list" style="margin-top:12px">${pageRow(p54)}</div>`:''}`;
+ const upd=()=>{const a=$('#ad1'),b=$('#ad2');if(!a)return;const fd=v=>{const[y,m,d]=v.split('-');return d+'/'+m+'/'+y};
+  view.querySelectorAll('.aobj').forEach(e=>e.textContent=e.dataset.o+' du '+fd(a.value)+' au '+fd(b.value))};
+ upd();const a1=$('#ad1');if(a1){a1.onchange=()=>{const d=new Date(a1.value);d.setDate(d.getDate()+7);$('#ad2').value=d.toISOString().slice(0,10);upd()};$('#ad2').onchange=upd}
+ view.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(b.dataset.cp));
+ view.querySelectorAll('[data-cpo]').forEach(b=>b.onclick=()=>copy(view.querySelectorAll('.aobj')[+b.dataset.cpo].textContent));
+ view.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const s2=astrState();s2[c.dataset.ck]=c.checked;lset('astr.'+astrWeek(),s2);
+  const card=c.closest('.astrck');const all=card.querySelectorAll('input');card.querySelector('.ckt small').textContent=[...all].filter(x=>x.checked).length+' / '+all.length});
 };
 R.check=function(){
  const day=vacKey();let st=store.get('ck',{});if(st._d!==day){st={_d:day}}
