@@ -825,11 +825,24 @@ function renderFiche(o){
   <section class="card fs"><h3><span>3</span>Main courante</h3><div id="fmc">${mcCard(o,c)}</div></section>
   <section class="card fs"><h3><span>4</span>Message TCL</h3><div id="ftcl">${tclHtml2(o,c)}</div></section>
  </div>
+ <section class="card fs" style="margin-top:12px"><h3><span>5</span>Intervenants</h3><div id="fiv">${ivHtml(o)}</div></section>
  <div class="closebar">${closed?`<div class="sub">Incident clos à <b>${esc(o.endH||'')}</b>.</div><button class="btn ghost" id="freopen">Rouvrir</button>`:`<button class="btn red big1" id="fclose">Clore l'incident</button>`}
   <button class="btn ghost" id="fdel">Supprimer</button></div>
  <datalist id="dl-stops">${ALLSTOPS.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
- bindFiche(o.id,c);
+ bindFiche(o.id,c);bindIv(o.id);
 }
+function ivHtml(o){const iv=o.iv||[];const closed=o.status!=='open';const pend=iv.filter(v=>v.s.length<IVS.length).length;
+ return `${iv.length?iv.map((v,i)=>`<div class="ivc"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(IVT.find(t=>t[0]===v.k)[1])}</b>${!closed&&v.s.length<IVS.length?`<button class="btn sm" data-ivs="${i}">${esc(IVS[v.s.length])}</button>`:''}${!closed&&v.s.length>1?`<button class="btn ghost sm" data-ivu="${i}" title="Annuler le dernier statut">↶</button>`:''}${!closed&&v.s.length===1?`<button class="btn ghost sm" data-ivx="${i}" title="Retirer">✕</button>`:''}</div><div class="ivs">${IVS.map((t,j)=>`<span class="${j<v.s.length?'on':''}">${esc(t)}${j<v.s.length?'<small>'+esc(v.s[j])+'</small>':''}</span>`).join('')}</div></div>`).join(''):'<div class="sub">Aucun intervenant déclenché.</div>'}
+ ${!closed?`<div class="nchips" style="gap:6px;margin-top:8px">${IVT.map(([k,t])=>`<button class="btn ghost sm" data-iva="${k}">+ ${esc(t)}</button>`).join('')}</div>`:''}
+ ${pend&&iv.length?`<div class="hint warn" style="margin-top:8px">${pend} intervenant${pend>1?'s':''} sans fin d’intervention.</div>`:''}
+ ${iv.length?`<button class="btn ghost sm" style="margin-top:8px" id="ivcp">Copier la chronologie</button>`:''}`}
+function ivChrono(o){const L=[];(o.iv||[]).forEach(v=>{const n=IVT.find(t=>t[0]===v.k)[1];v.s.forEach((h,j)=>L.push([h,n+' : '+IVS[j].toLowerCase()]))});return L.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[0].replace(':','h')+' · '+x[1]).join('\n')}
+function bindIv(id){const box=$('#fiv');if(!box)return;const up=f=>{const z=getInc(id);z.iv=z.iv||[];f(z);saveInc(z);box.innerHTML=ivHtml(z);bindIv(id)};
+ box.querySelectorAll('[data-iva]').forEach(x=>x.onclick=()=>up(z=>z.iv.push({k:x.dataset.iva,s:[hhmm(new Date())]})));
+ box.querySelectorAll('[data-ivs]').forEach(x=>x.onclick=()=>up(z=>{const v=z.iv[+x.dataset.ivs];if(v.s.length<IVS.length)v.s.push(hhmm(new Date()))}));
+ box.querySelectorAll('[data-ivu]').forEach(x=>x.onclick=()=>up(z=>z.iv[+x.dataset.ivu].s.pop()));
+ box.querySelectorAll('[data-ivx]').forEach(x=>x.onclick=()=>up(z=>z.iv.splice(+x.dataset.ivx,1)));
+ const cp=$('#ivcp');if(cp)cp.onclick=()=>copy(ivChrono(getInc(id)))}
 function bindFiche(id,c){
  let Z=getInc(id);let sv=null;
  const save=(z,now)=>{clearTimeout(sv);sv=null;if(now)saveInc(z);else sv=setTimeout(()=>{sv=null;saveInc(z)},250)};
@@ -2073,7 +2086,7 @@ R.det=function(){let o=detCur();
  view.querySelectorAll('[data-ivs]').forEach(x=>x.onclick=()=>{const i=+x.dataset.ivs;const v=o.iv[i];const st=v.s.length;if(st>=IVS.length)return;v.s.push(hhmm(new Date()));ev.push([hhmm(new Date()),IVT.find(t=>t[0]===v.k)[1]+' : '+IVS[st].toLowerCase(),'iv']);detSave(o);R.det()});
  clearInterval(window._detIv);if(engS==null&&!o.end)window._detIv=setInterval(()=>{if(cur!=='det'){clearInterval(window._detIv);return}const e=$('#detclk');if(!e)return;const sec=(Date.now()-o.t0)/1000;e.textContent=mmss(sec);e.parentNode.classList.toggle('ko',sec>600)},500);
  if(b('#dfi'))b('#dfi').onclick=()=>{const rec=ev.map(e=>({h:e[0],t:e[1]}));rec[0].t='Appel détresse'+(o.c?' du conducteur '+o.c:'')+(lieu?' · '+lieu:'')+'. Écoute d’ambiance.';o.end='fiche incident créée';detSave(o);
-  newInc({title:'Appel détresse'+(o.l?' · Bus '+o.l:''),recit:rec,f:{date:todayIso(),heure:ev[0][0],mode:'bus',ligne:o.l||'',arret:o.p||'',prec:'',dir:''}})};
+  newInc({title:'Appel détresse'+(o.l?' · Bus '+o.l:''),iv:JSON.parse(JSON.stringify(o.iv||[])),recit:rec.filter(e=>!/ : (déclenché|arrivé sur les lieux|quitte les lieux|fin d’intervention)$/.test(e.t)),f:{date:todayIso(),heure:ev[0][0],mode:'bus',ligne:o.l||'',arret:o.p||'',prec:'',dir:''}})};
  if(b('#dab'))b('#dab').onclick=()=>{lset('det',null);R.det()};
  if(b('#dnew'))b('#dnew').onclick=()=>{lset('det',null);go('home')};
 };
