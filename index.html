@@ -244,11 +244,15 @@ ol.todo li{cursor:pointer}ol.todo li.done{opacity:.5;text-decoration:line-throug
 details.ed{margin-top:4px}details.ed>summary{font-weight:700;color:var(--acc);cursor:pointer;padding:8px 0}
 @media(min-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rolesw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rolesw button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 14px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:112px}.rolesw button svg{width:28px;height:28px;color:var(--mute)}.rolesw button b{font-size:17px;line-height:1.2}.rolesw button span{font-size:12.5px;color:var(--mute);line-height:1.3}.rolesw button.on{border-color:var(--acc);background:var(--soft);box-shadow:var(--sh)}.rolesw button.on svg,.rolesw button.on b{color:var(--acc)}
+.detclk{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--amber)}.detclk b{font:800 26px ui-monospace,Menlo,monospace;color:var(--amber)}.detclk span{font-size:13px;color:var(--mute)}.detclk.ko{border-color:var(--red)}.detclk.ko b{color:var(--red)}.detclk.ok{border-color:var(--ok)}.detclk.ok b{color:var(--ok)}
+.ivc{padding:10px 12px;margin:8px 0}.ivs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.ivs span{font-size:11px;text-align:center;padding:6px 2px;border-radius:8px;background:var(--card2);color:var(--mute);line-height:1.2}.ivs span.on{background:var(--soft);color:var(--acc);font-weight:700}.ivs small{display:block;font-weight:800}
+.detban{display:flex;align-items:center;gap:8px;width:100%;background:var(--red);color:#fff;border:0;border-radius:14px;padding:12px 14px;margin:10px 0 0;font-size:15px;text-align:left;cursor:pointer;animation:detp 1.6s infinite}.detban span{flex:1;font-size:13px;opacity:.9}.detban em{font-style:normal;font-size:20px}@keyframes detp{50%{opacity:.82}}
 .todo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0 12px;box-shadow:var(--sh)}.todoh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 6px}.todoh b{font-size:15px}.todoh span{font-size:12px;color:var(--mute)}
 .todor{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;color:var(--ink);cursor:pointer}.todor i{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;background:var(--card2);color:var(--mute)}.todor span{flex:1;min-width:0}.todor b{display:block;font-size:14px;line-height:1.25}.todor small{font-size:12px;color:var(--mute)}.todor em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 .todor.ok i{background:var(--ok);color:#fff}.todor.ok em{color:var(--ok)}.todor.now i{background:var(--amber);color:#fff}.todor.now em{color:var(--amber)}.todor.late i{background:var(--red);color:#fff}.todor.late em{color:var(--red)}.todor.ok b{color:var(--mute);font-weight:600}
 .relout{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;margin:0;word-break:break-word}
 .trhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;color:var(--mute)}.trhead span{flex:1}.trhead b{font:800 20px ui-monospace,Menlo,monospace;color:var(--red)}
+.trcall.det{background:#fdecec;border-color:var(--red)}body.dark .trcall.det{background:#3a1424}
 .trcall{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:12px 14px}.trsrc{font-size:12.5px;font-weight:700;color:var(--red);margin-bottom:6px}.trtxt{font-size:16px;line-height:1.4;font-weight:600}
 .tok,.tko{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;margin-right:10px}.tok{background:var(--ok)}.tko{background:var(--red)}
 .netbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.netbar::-webkit-scrollbar{display:none}.netbar button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}.netbar button.on{background:var(--soft);color:var(--acc);border-color:var(--acc)}
@@ -537,6 +541,7 @@ R.home=function(){
  const where=o=>{const f=o.f||{};return [ligneStr(f),f.arret].filter(Boolean).join(' · ')};
  view.innerHTML=`
  <div class="hhead"><div><div class="sub">${esc(date.charAt(0).toUpperCase()+date.slice(1))}</div><b style="font-size:18px">Bonjour${lget('name','')?' '+esc(lget('name','')):''}</b></div><div class="clock" id="clk">${hhmm(d)}</div></div>
+ ${(()=>{const o=detCur();return o&&!o.end?`<button class="detban" onclick="_go('det')">🚨 <b>Appel détresse en cours</b> <span>${esc([o.l?'Bus '+o.l:'',o.p].filter(Boolean).join(' · '))}</span><em>›</em></button>`:''})()}
  ${todayCard()}
  <div class="hub">
   <button class="tile t1" onclick="_go('isis',{p:[]})">${I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>')}<span class="tx"><b>Incident</b><small>par famille ISIS</small></span></button>
@@ -550,6 +555,7 @@ R.home=function(){
   <div class="ia"><button class="bgo" data-cont="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>Continuer</button><button class="bstop" data-stop="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>Clôturer</button></div></div>`).join('')}</div>`:''}
  <h2>Compléments</h2>
  <div class="minis">
+  <button class="mini" onclick="_go('det')"><i style="background:var(--red);color:#fff">D</i><span><b>Appel détresse</b><small>écoute · SMS · intervention</small></span></button>
   <button class="mini" onclick="_go('msg')"><i>TCL</i><span><b>Message TCL</b><small>hors incident</small></span></button>
   <button class="mini" onclick="_go('radio')"><i>R</i><span><b>Radio · Onyx</b><small>pétales, SSI, TETRA</small></span></button>
   <button class="mini" onclick="_go('log')"><i>${logs.length}</i><span><b>Journal de vacation</b><small>notes libres</small></span></button>
@@ -1510,6 +1516,7 @@ R.memo=function(arg){
  const ck=store.get('ck',{});const cday=ck._d===vacKey();const cn=k=>{const cl=S.checklists[k];return cl?(cday?cl.items.filter((_,i)=>ck[k+i]).length:0)+' / '+cl.items.length:''};
  const I={p:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',ph:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',ok:'<path d="M4 12l5 5L20 6"/>',w:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',u:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',pc:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',tl:'<path d="M12 3v12M6 9l6 6 6-6"/><path d="M4 21h16"/>'};
  const OP=[[`_go('tell')`,'var(--red)','Nouvel incident','raconter · créer la fiche',I.tl],
+  [`_go('det')`,'var(--red)','Appel détresse','écoute d’ambiance · SMS · intervention',I.w],
   [`_go('check','prise')`,'var(--ok)','Prise de poste','check-list '+cn('prise')+' · fiche 2.1',I.ok],
   T.refl,T.msg,T.radio,T.codes,
   [`_open(${PGI('3.4').p})`,'var(--amber)','Mode dégradé','main courante papier · check-list '+cn('degrade'),I.p],
@@ -2032,6 +2039,46 @@ R.rel=function(){const v=vacNow();const vk=vacKey();const dr=lget('reld.'+vk,{})
  $('#relok').onclick=()=>{const L=lget('rel',[]).filter(x=>x.vk!==vk);const h=hhmm(new Date());L.push({vk,v,d:new Date().toLocaleDateString('fr-FR'),h,text:relText()});lset('rel',L.slice(-30));
   const lg=store.get('log',[]);lg.push({h,t:'Relève '+VACN[v]+' → '+VACN[vacNext(v)]+' faite.'});store.set('log',lg);copy(relText());toast('Relève enregistrée et copiée');R.rel()};
 };
+// ================= APPEL DÉTRESSE (bouton du conducteur)
+const DET_SMS='Si c’est une erreur, faites un appel orange.';
+const IVT=[['sia','SIA'],['dci','DCI'],['am','Agent de maîtrise'],['sp','Pompiers'],['samu','SAMU'],['pn','Police nationale'],['pm','Police municipale']];
+const IVS=['Déclenché','Arrivé sur les lieux','Quitte les lieux','Fin d’intervention'];
+function detCur(){return lget('det',null)}
+function detSave(o){lset('det',o)}
+R.det=function(){let o=detCur();
+ if(!o){view.innerHTML=`<h1>Appel détresse</h1><div class="sub">Le conducteur a appuyé sur le bouton de détresse. Dans l’outil, la fiche s’ouvre toute seule, pré-remplie : conducteur, ligne et position (radio géolocalisée) — fiche 3.1.</div>
+  <div class="card" style="padding:12px 14px;margin-top:10px"><label class="l" style="margin-top:0">Ligne</label><input class="f" id="dl" placeholder="ex. 86"><label class="l">Position / arrêt</label><input class="f" id="dp" placeholder="ex. Gare de Vaise"><label class="l">Conducteur</label><input class="f" id="dc" placeholder="nom affiché par l’outil"></div>
+  <button class="btn red big1" style="width:100%;margin-top:12px" id="dgo">🚨 Démarrer · écoute d’ambiance</button>
+  <div class="hint" style="margin-top:10px">1. Écoute d’ambiance · 2. SMS au conducteur : « ${esc(DET_SMS)} » · 3. Appel orange = erreur → clore · sinon, d’après ce qui est entendu → équipe d’intervention.</div>`;
+  $('#dgo').onclick=()=>{detSave({t0:Date.now(),l:$('#dl').value.trim(),p:$('#dp').value.trim(),c:$('#dc').value.trim(),ev:[[hhmm(new Date()),'Appel détresse reçu · écoute d’ambiance']]});R.det()};return}
+ const ev=o.ev;const has=k=>ev.some(e=>e[2]===k);const add=(t,k)=>{ev.push([hhmm(new Date()),t,k]);detSave(o);R.det()};
+ const lieu=[o.l?'Bus '+o.l:'',o.p].filter(Boolean).join(' · ');
+ const eng=ev.find(e=>e[2]==='int');const engS=o.engAt?Math.round((o.engAt-o.t0)/1000):null;o.iv=o.iv||[];
+ view.innerHTML=`<h1>🚨 Appel détresse</h1><div class="sub">${esc(lieu||'lieu à préciser')}${o.c?' · conducteur '+esc(o.c):''}</div>
+ <div class="detclk ${engS!=null?(engS<=600?'ok':'ko'):''}"><b id="detclk">${mmss(engS!=null?engS:(Date.now()-o.t0)/1000)}</b><span>${engS!=null?(engS<=600?'✓ Équipe engagée en moins de 10 min':'✗ Équipe engagée après 10 min'):'10 min pour prendre en compte, déclencher les secours et envoyer une équipe sur place'}</span></div>
+ <div class="list" style="margin-top:10px">${ev.map(e=>`<div class="row" style="cursor:default"><span class="num">${esc(e[0])}</span><div class="t"><b>${esc(e[1])}</b></div></div>`).join('')}</div>
+ ${o.end?`<div class="hint" style="margin-top:10px">Terminé : ${esc(o.end)}.</div><button class="btn big1" style="width:100%;margin-top:10px" id="dnew">Fermer</button>`:`
+ ${!has('sms')&&!has('int')?`<h2>Après l’écoute</h2><div class="card" style="padding:12px 14px"><div class="out">« ${esc(DET_SMS)} »</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" id="dcp">Copier le SMS</button><button class="btn" id="dsms">SMS envoyé</button></div></div>`:''}
+ ${has('int')?'':`<h2>Décision</h2>`}<div class="rolesw" ${has('int')?'style="display:none"':''}><button id="derr"><b>Appel orange reçu</b><span>déclenchement par erreur · clore</span></button><button id="dint"><b>Pas d’erreur</b><span>équipe d’intervention</span></button></div>
+ ${has('int')?`<h2>Intervenants</h2>${o.iv.map((v,i)=>`<div class="card ivc"><b>${esc(IVT.find(t=>t[0]===v.k)[1])}</b><div class="ivs">${IVS.map((t,j)=>`<span class="${j<v.s.length?'on':''}">${esc(t)}${j<v.s.length?'<small>'+esc(v.s[j])+'</small>':''}</span>`).join('')}</div>${v.s.length<IVS.length?`<button class="btn sm" data-ivs="${i}">${esc(IVS[v.s.length])}</button>`:''}</div>`).join('')}
+ <div class="nchips" style="gap:6px">${IVT.map(([k,t])=>`<button class="btn ghost sm" data-iva="${k}">+ ${esc(t)}</button>`).join('')}</div>
+ <button class="btn red big1" style="width:100%;margin-top:12px" id="dfi">Créer la fiche incident</button>`:''}
+ <button class="btn ghost" style="width:100%;margin-top:10px" id="dab">Annuler (saisie par erreur)</button>`}`;
+ const b=id=>$(id);
+ if(b('#dcp'))b('#dcp').onclick=()=>copy(DET_SMS);
+ if(b('#dsms'))b('#dsms').onclick=()=>add('SMS envoyé au conducteur : « '+DET_SMS+' »','sms');
+ if(b('#derr'))b('#derr').onclick=()=>{ev.push([hhmm(new Date()),'Appel orange reçu : déclenchement par erreur','err']);o.end='erreur confirmée par appel orange';detSave(o);R.det()};
+ if(b('#dint'))b('#dint').onclick=()=>{if(!has('int')){o.engAt=Date.now();add('Pas d’erreur : équipe d’intervention engagée','int')}};
+ view.querySelectorAll('[data-iva]').forEach(x=>x.onclick=()=>{const k=x.dataset.iva;o.iv.push({k,s:[hhmm(new Date())]});ev.push([hhmm(new Date()),IVT.find(t=>t[0]===k)[1]+' : '+IVS[0].toLowerCase(),'iv']);detSave(o);R.det()});
+ view.querySelectorAll('[data-ivs]').forEach(x=>x.onclick=()=>{const i=+x.dataset.ivs;const v=o.iv[i];const st=v.s.length;if(st>=IVS.length)return;v.s.push(hhmm(new Date()));ev.push([hhmm(new Date()),IVT.find(t=>t[0]===v.k)[1]+' : '+IVS[st].toLowerCase(),'iv']);detSave(o);R.det()});
+ clearInterval(window._detIv);if(engS==null&&!o.end)window._detIv=setInterval(()=>{if(cur!=='det'){clearInterval(window._detIv);return}const e=$('#detclk');if(!e)return;const sec=(Date.now()-o.t0)/1000;e.textContent=mmss(sec);e.parentNode.classList.toggle('ko',sec>600)},500);
+ if(b('#dfi'))b('#dfi').onclick=()=>{const rec=ev.map(e=>({h:e[0],t:e[1]}));rec[0].t='Appel détresse'+(o.c?' du conducteur '+o.c:'')+(lieu?' · '+lieu:'')+'. Écoute d’ambiance.';o.end='fiche incident créée';detSave(o);
+  newInc({title:'Appel détresse'+(o.l?' · Bus '+o.l:''),recit:rec,f:{date:todayIso(),heure:ev[0][0],mode:'bus',ligne:o.l||'',arret:o.p||'',prec:'',dir:''}})};
+ if(b('#dab'))b('#dab').onclick=()=>{lset('det',null);R.det()};
+ if(b('#dnew'))b('#dnew').onclick=()=>{lset('det',null);go('home')};
+};
+TABOF.det='home';
+
 // ================= ENTRAÎNEMENT
 let TR=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -2041,15 +2088,19 @@ function trLieu(mode){const M=norm(mode||'');const opts=[];if(/metro/.test(M))op
  const m=rnd(opts);if(m==='ut'){const u=rnd(NUT);return {m,lab:'UT '+u.t,stop:'dépôt '+u.t,ligne:''}}
  const ls=NLINES.filter(l=>l.m===m&&!l.od&&(l.stops.length||lineZones(l).length));const l=rnd(ls);const stop=l.stops.length?rnd(l.stops):rnd(lineZones(l)).n;return {m,l,lab:MODEN[m]+' '+l.id,stop,ligne:l.id}}
 const TRPOOL=()=>{const P=[];Object.entries(D.mc).forEach(([id,F])=>F.tpls.forEach((t,i)=>{if(/(Info\s+[^:\n]{1,40}:|Constat vidéo\s*:)/.test(t.text.replace(/[]/g,'')))P.push([id,i])}));return P};
-function trScenario(){for(let k=0;k<12;k++){const x=trScen1();if(x)return x}return trScen1(true)}
-function trScen1(force){const pk=rnd(TRPOOL());const id=pk[0];const F=D.mc[id];const ti=pk[1];const T=F.tpls[ti];
+function trScenario(){const O=lget('train.o',{});if(O.det!==false&&Math.random()<0.25)return trDet();for(let k=0;k<12;k++){const x=trScen1();if(x)return x}return trScen1(true)}
+function trDet(){const err=Math.random()<0.5;let sc=null;
+ if(!err){for(let k=0;k<20&&!sc;k++){const x=trScen1(false,['7.28','7.38','7.11']);if(x&&/CR/.test(x.src)&&x.L.m==='bus')sc=x}}
+ if(!sc){const L=trLieu('SURFACE');sc={id:null,ti:null,label:'',acc:[],L,src:'',call:'',full:'',t0:Date.now()}}
+ sc.det={err:err||!sc.id,amb:err||!sc.id?'Rien d’anormal : bruit du moteur, conversations calmes à bord.':sc.call};sc.src='APPEL DÉTRESSE';sc.call='Le conducteur a appuyé sur le bouton de détresse. La fiche s’est ouverte : conducteur, ligne et position radio pré-remplis.';return sc}
+function trScen1(force,only){const pool=TRPOOL().filter(x=>!only||only.includes(x[0])&&/SURFACE/.test(D.mc[x[0]].tpls[x[1]].mode));if(!pool.length)return null;const pk=rnd(pool);const id=pk[0];const F=D.mc[id];const ti=pk[1];const T=F.tpls[ti];
  const acc=[];ISIS.forEach((r,i)=>Object.entries(r.m||{}).forEach(([k,v])=>{if(v&&v[1].includes(id))acc.push({r:i,k,logi:v[0]})}));
  let raw=T.text.replace(/[]/g,'');
  // source de l'appel (résout « Info {PC Tram / CR} : »)
  let src='Appel';const sm=raw.replace(/\n/g,' ').match(/Info\s+(\{[^}]*\}|[^:{]{1,40}?)\s*:/);if(sm){src=sm[1].replace(/[{}]/g,'');if(src.includes(' / '))src=rnd(src.split(' / ')).trim();if(/^(source|mode de réception)$/i.test(src))src='Appel';raw=raw.replace(sm[0],'Info '+src+' :')}else if(/Constat vidéo\s*:/.test(raw))src='Constat vidéo PCS';
  const M=norm(T.mode);let mode=T.mode;if(/tram/i.test(src)&&/tram/.test(M))mode='TRAMWAY';else if(/m[ée]tro/i.test(src)&&/metro/.test(M))mode='MÉTRO';else if(/^CR$/.test(src)&&/surface|bus/.test(M))mode='SURFACE';
  const L=trLieu(mode);const H=hhmm(new Date()).replace(':','h');
- let tx=raw.replace(/(arr[eê]t|station)\s+\{[^}/]*\}/gi,(m,w)=>w+' '+L.stop).replace(/\{([^}]*)\}/g,(_,f)=>{const g=f.trim();if(/HH.*MM/.test(g))return H;if(g.includes(' / '))return rnd(g.split(' / ')).trim();if(/lieu|station|arr[eê]t/i.test(g))return L.stop;if(/^n°$/.test(g))return String(100+Math.floor(Math.random()*800));if(/^(contexte|âge|précision|motif|nombre|type|surface)/i.test(g))return '';if(/^(objet|nom|description|actions?|source|support|issue|direction|référence caméra|mode de réception)/i.test(g))return '…';return g}).replace(/\s+([.,])/g,'$1').replace(/\s{2,}/g,' ').replace(/HH.?h.?MM/g,H).replace(/…\.+/g,'…');
+ let tx=raw.replace(/(arr[eê]t|station)\s+\{[^}/]*\}/gi,(m,w)=>w+' '+L.stop).replace(/\{([^}]*)\}/g,(_,f)=>{const g=f.trim();if(/HH.*MM/.test(g))return H;if(g.includes(' / ')){const op=g.split(' / ').map(x=>x.trim()).filter(x=>!/^(description|nom|précision|lieu précis|issue|action)/i.test(x));return op.length?rnd(op):'…'}if(/lieu|station|arr[eê]t/i.test(g))return L.stop;if(/^n°$/.test(g))return String(100+Math.floor(Math.random()*800));if(/^(contexte|âge|précision|motif|nombre|type|surface)/i.test(g))return '';if(/^(objet|nom|description|actions?|source|support|issue|direction|référence caméra|mode de réception)/i.test(g))return '…';return g}).replace(/\s+([.,])/g,'$1').replace(/\s{2,}/g,' ').replace(/HH.?h.?MM/g,H).replace(/…\.+/g,'…');
  const lines=tx.split('\n').map(s=>s.trim()).filter(Boolean);let body=lines.join(' ');const mm=body.match(/Info\s+[^:]{1,40}?\s*:\s*(.*)$/)||body.match(/Constat vidéo\s*:\s*(.*)$/);if(mm)body=mm[1];
  let first=(body.match(/^.*?[.!?](\s|$)/)||[body])[0].trim();first=first.charAt(0).toUpperCase()+first.slice(1);
  if(!force&&(first.length<18||/^…/.test(first)||(first.match(/…/g)||[]).length>1))return null;
@@ -2058,22 +2109,26 @@ function trExpect(sc,ans){const hit=ans&&sc.acc.find(a=>a.r===ans.r&&a.k===ans.k
 R.train=function(){if(TR&&TR.run){trRender();return}const H=lget('train.h',[]);const last=H.slice(-10);const avg=last.length?Math.round(100*last.reduce((s,x)=>s+x.sc/x.max,0)/last.length):null;const o=lget('train.o',{mode:'g',second:false,serie:false});
  view.innerHTML=`<h1>Entraînement</h1><div class="sub">Un appel arrive : traite-le comme en salle. Situations tirées des modèles de messages MC du classeur (partie 7), lieux réels du réseau. Rien n’est enregistré dans tes vrais incidents.</div>
  <div class="rolesw" style="margin-top:12px"><button class="${o.mode==='g'?'on':''}" data-m="g"><b>Guidé</b><span>indices disponibles · sans chrono</span></button><button class="${o.mode==='r'?'on':''}" data-m="r"><b>Conditions réelles</b><span>chrono · aucune aide</span></button></div>
- <div class="card" style="padding:6px 14px;margin-top:10px"><label class="ckr"><input type="checkbox" id="tser" ${o.serie?'checked':''}><span>Série de 5 appels</span></label>${o.mode==='r'?`<label class="ckr"><input type="checkbox" id="tsec" ${o.second?'checked':''}><span>Un deuxième appel peut tomber pendant le traitement</span></label>`:''}</div>
+ <div class="card" style="padding:6px 14px;margin-top:10px"><label class="ckr"><input type="checkbox" id="tser" ${o.serie?'checked':''}><span>Série de 5 appels</span></label><label class="ckr"><input type="checkbox" id="tdet" ${o.det!==false?'checked':''}><span>Inclure des appels détresse</span></label>${o.mode==='r'?`<label class="ckr"><input type="checkbox" id="tsec" ${o.second?'checked':''}><span>Un deuxième appel peut tomber pendant le traitement</span></label>`:''}</div>
  <button class="btn red big1" style="width:100%;margin-top:12px" id="tgo">📞 Recevoir un appel</button>
  ${H.length?`<h2>Mes résultats · ${H.length} appel${H.length>1?'s':''}</h2><div class="sub">Moyenne des 10 derniers : <b>${avg} %</b></div><div class="list">${H.slice().reverse().slice(0,8).map(x=>`<div class="row" style="cursor:default"><span class="num">${x.sc}/${x.max}</span><div class="t"><b>${esc(x.t)}</b><small>${new Date(x.d).toLocaleDateString('fr-FR')} · ${x.mode==='r'?'conditions réelles':'guidé'} · ${mmss(x.s)}</small></div></div>`).join('')}</div>`:''}`;
  const sv=p=>{lset('train.o',Object.assign(lget('train.o',{mode:'g'}),p));R.train()};
  view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>sv({mode:b.dataset.m}));
- $('#tser').onchange=e=>sv({serie:e.target.checked});const sc=$('#tsec');if(sc)sc.onchange=e=>sv({second:e.target.checked});
- $('#tgo').onclick=()=>{const O=lget('train.o',{mode:'g'});TR={run:1,mode:O.mode,serie:O.serie?5:1,n:1,second:O.mode==='r'&&O.second,res:[],queue:[]};trStart();trRender()}};
-function trStart(){TR.sc=trScenario();TR.step='call';TR.ans={};TR.path=[];TR.hint=0;if(TR.second&&!TR.queue.length&&Math.random()<0.6)TR.secondAt=Date.now()+20000+Math.random()*40000;else TR.secondAt=0}
+ $('#tser').onchange=e=>sv({serie:e.target.checked});$('#tdet').onchange=e=>sv({det:e.target.checked});const sc=$('#tsec');if(sc)sc.onchange=e=>sv({second:e.target.checked});
+ $('#tgo').onclick=()=>{const O=lget('train.o',{mode:'g'});TR={run:1,mode:O.mode,serie:O.serie?5:1,n:1,second:O.mode==='r'&&O.second,res:[],queue:[],dk:[]};trStart();trRender()}};
+function trStart(){TR.sc=trScenario();TR.step='call';TR.ans={};TR.path=[];TR.hint=0;TR.dk=[];TR.ivsh=null;TR.heard=0;if(TR.second&&!TR.queue.length&&Math.random()<0.6)TR.secondAt=Date.now()+20000+Math.random()*40000;else TR.secondAt=0}
 function trTimer(){clearInterval(TR&&TR._iv);if(!TR||TR.mode!=='r')return;TR._iv=setInterval(()=>{if(!TR||!TR.run||cur!=='train'){clearInterval(TR&&TR._iv);return}const e=$('#trclk');if(e)e.textContent=mmss((Date.now()-TR.sc.t0)/1000);
   if(TR.secondAt&&Date.now()>TR.secondAt&&!TR.queue.length){TR.queue.push(trScenario());TR.secondAt=0;toast('📞 Deuxième appel en attente')}
   const q=$('#trq');if(q&&TR.queue.length){q.style.display='';q.textContent='📞 Appel en attente depuis '+mmss((Date.now()-TR.queue[0].t0)/1000)+' · traite-le après celui-ci'}},500)}
 function trRender(){const sc=TR.sc;const real=TR.mode==='r';
  const head=`<div class="trhead"><span>${TR.serie>1?'Appel '+TR.n+' / '+TR.serie:'Entraînement'} · ${real?'conditions réelles':'guidé'}</span>${real?`<b id="trclk">${mmss((Date.now()-sc.t0)/1000)}</b>`:''}<button class="btn ghost sm" id="trstop">Arrêter</button></div><div class="hint warn" id="trq" style="display:none"></div>
- <div class="trcall"><div class="trsrc">📞 ${esc(sc.src)} · ${esc(sc.L.lab)} · ${esc(sc.L.stop)} · ${esc(hhmm(new Date(sc.t0)).replace(':','h'))}</div><div class="trtxt">« ${esc(sc.call)} »</div></div>`;
+ <div class="trcall${sc.det?' det':''}"><div class="trsrc">${sc.det?'🚨':'📞'} ${esc(sc.src)} · ${esc(sc.L.lab)} · ${esc(sc.L.stop)} · ${esc(hhmm(new Date(sc.t0)).replace(':','h'))}</div><div class="trtxt">${sc.det?esc(sc.call):'« '+esc(sc.call)+' »'}</div>${sc.det&&TR.heard?`<div class="trtxt" style="margin-top:8px;font-weight:500">🎧 À l’écoute : « ${esc(sc.det.amb)} »</div>`:''}</div>`;
  let b='';const st=TR.step;
- if(st==='call'){b=`<button class="btn big1" style="width:100%;margin-top:12px" data-n="f1">Prendre en charge</button>`}
+ if(st==='call'){b=`<button class="btn big1" style="width:100%;margin-top:12px" data-n="${sc.det?'d1':'f1'}">Prendre en charge</button>`}
+ else if(st==='d1'){b=`<h2>Première action ?</h2><div class="list">${[['ecoute','Lancer l’écoute d’ambiance'],['int','Engager tout de suite une équipe d’intervention'],['clore','Clore : sûrement une erreur']].map(([k,t])=>`<div class="row" data-d="${k}"><div class="t"><b>${t}</b></div><span>›</span></div>`).join('')}</div>`}
+ else if(st==='d2'){b=`<h2>Que fais-tu ?</h2><div class="list">${[['sms','Envoyer le SMS : « '+DET_SMS+' »'],['int','Engager une équipe d’intervention'],['clore','Clore sans suite']].map(([k,t])=>`<div class="row" data-d="${k}"><div class="t"><b>${esc(t)}</b></div><span>›</span></div>`).join('')}</div>`}
+ else if(st==='div'){if(!TR.ivsh)TR.ivsh=[0,1,2,3].sort(()=>Math.random()-.5);b=`<div class="hint" style="margin-top:10px">Équipe d’intervention engagée.</div><h2>Statuts de l’intervenant : touche-les dans l’ordre</h2><div class="list">${TR.ivsh.map(i=>`<div class="row" ${TR.ivo.includes(String(i))?'style="opacity:.4;pointer-events:none"':`data-iv="${i}"`}><span class="num">${TR.ivo.includes(String(i))?TR.ivo.indexOf(String(i))+1:''}</span><div class="t"><b>${esc(IVS[i])}</b></div></div>`).join('')}</div>`}
+ else if(st==='d3'){b=`<div class="hint ${sc.det.err?'':'warn'}" style="margin-top:10px">${sc.det.err?'📩 Appel orange reçu du conducteur.':'Pas d’appel orange. À l’écoute, la situation continue.'}</div><h2>Décision ?</h2><div class="list">${[['clore','Clore : déclenchement par erreur'],['int','Engager une équipe d’intervention']].map(([k,t])=>`<div class="row" data-d="${k}"><div class="t"><b>${t}</b></div><span>›</span></div>`).join('')}</div>`}
  else if(st==='f1'||st==='f3'||st==='n'){const p=TR.path;let opts;if(st==='f1')opts=[...new Set(ISIS.map(r=>r.f1))];else if(st==='f3')opts=[...new Set(ISIS.filter(r=>r.f1===p[0]).map(r=>r.f3))];else opts=ISIS.map((r,i)=>[r,i]).filter(([r])=>r.f1===p[0]&&r.f3===p[1]);
   const hint=!real&&TR.hint?`<div class="hint">Indice : ${esc(ISIS[sc.acc[0].r][st==='f1'?'f1':st==='f3'?'f3':'n'])}</div>`:'';
   b=`<h2>1 · Quel fait ISIS ?</h2>${p.length?`<div class="sub">${p.map(esc).join(' › ')}</div>`:''}${hint}<div class="list">${st==='n'?opts.map(([r,i])=>`<div class="row" data-r="${i}"><div class="t"><b>${esc(r.n)}</b><small>${esc(r.c==='A'?'agent':r.c==='V'?'voyageur':r.c==='A/V'?'agent ou voyageur':'')}</small></div><span>›</span></div>`).join(''):opts.map(o=>`<div class="row" data-o="${esc(o)}"><div class="t"><b>${esc(o)}</b></div><span>›</span></div>`).join('')}</div>
@@ -2087,6 +2142,12 @@ function trRender(){const sc=TR.sc;const real=TR.mode==='r';
  const go2=s=>{TR.step=s;trRender()};
  const so=$('#trstop');if(so)so.onclick=()=>{clearInterval(TR._iv);TR=null;R.train()};
  view.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>go2(x.dataset.n));
+ view.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const k=x.dataset.d,E=sc.det;const fin=()=>{TR.ans.s=(Date.now()-sc.t0)/1000;trScore();go2('res')};const toStd=()=>{TR.dk.push(['Équipe d’intervention engagée',true,'',''])&&0;go2('f1')};
+  const toIv=()=>{TR.ivo=[];go2('div')};
+  if(st==='d1'){TR.dk.push(['Première action',k==='ecoute',{ecoute:'écoute d’ambiance',int:'équipe engagée sans écouter',clore:'clôture'}[k],'écoute d’ambiance']);if(k==='clore')return fin();TR.heard=1;if(k==='int'){if(E.err)return fin();return toIv()}return go2('d2')}
+  if(st==='d2'){const ok=E.err?k==='sms':k!=='clore';TR.dk.push(['Après l’écoute',ok,{sms:'SMS envoyé',int:'équipe engagée',clore:'clôture'}[k],E.err?'SMS « '+DET_SMS+' »':'SMS ou équipe d’intervention']);if(k==='clore')return fin();if(k==='int'){if(E.err)return fin();return toIv()}return go2('d3')}
+  if(st==='d3'){const ok=E.err?k==='clore':k==='int';TR.dk.push(['Décision',ok,k==='clore'?'clôture (erreur)':'équipe engagée',E.err?'clore : appel orange = erreur':'équipe d’intervention']);if(E.err||k==='clore')return fin();return toIv()}});
+ view.querySelectorAll('[data-iv]').forEach(x=>x.onclick=()=>{TR.ivo.push(x.dataset.iv);if(TR.ivo.length<IVS.length)return trRender();const ok=TR.ivo.every((v,i)=>+v===i);TR.dk.push(['Statuts de l’intervenant',ok,TR.ivo.map(i=>IVS[i]).join(' → '),IVS.join(' → ')]);go2('f1')});
  view.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{TR.path.push(x.dataset.o);go2(st==='f1'?'f3':'n')});
  view.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const r=ISIS[+x.dataset.r];TR.ans.r=+x.dataset.r;if(r.c==='A/V'||r.c==='-')go2('k');else{TR.ans.k=r.c==='A'?'A':'V';go2('tcl')}});
  view.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{TR.ans.k=x.dataset.k;go2('tcl')});
@@ -2095,17 +2156,20 @@ function trRender(){const sc=TR.sc;const real=TR.mode==='r';
  view.querySelectorAll('[data-mc]').forEach(x=>x.onclick=()=>{TR.ans.mc=x.dataset.mc;TR.ans.s=(Date.now()-sc.t0)/1000;trScore();go2('res')});
  const up=$('#trup');if(up)up.onclick=()=>{TR.path.pop();go2(TR.path.length===0?'f1':'f3')};
  const hi=$('#trhint');if(hi)hi.onclick=()=>{TR.hint=1;TR.hints=(TR.hints||0)+1;trRender()};
- const nx=$('#trnext');if(nx)nx.onclick=()=>{TR.n++;if(TR.queue.length){TR.sc=TR.queue.shift();TR.step='call';TR.ans={};TR.path=[];TR.hint=0;TR.secondAt=0}else trStart();trRender()};
+ const nx=$('#trnext');if(nx)nx.onclick=()=>{TR.n++;if(TR.queue.length){TR.sc=TR.queue.shift();TR.step='call';TR.ans={};TR.path=[];TR.hint=0;TR.dk=[];TR.ivsh=null;TR.heard=0;TR.secondAt=0}else trStart();trRender()};
  const fin=$('#trfin');if(fin)fin.onclick=()=>{clearInterval(TR._iv);TR=null;R.train()};
  trTimer();window.scrollTo(0,0)}
-function trScore(){const sc=TR.sc,a=TR.ans;const E=trExpect(sc,a);const ok={fait:!!E.hit,tcl:E.tset.includes(a.t),codir:E.codirAmb?true:a.c===E.codir,mc:a.mc===sc.id+'|'+sc.ti};
- const n=Object.values(ok).filter(Boolean).length;TR.last={E,ok,n};TR.res.push(n);const H=lget('train.h',[]);H.push({d:Date.now(),t:D.mc[sc.id].title,sc:n,max:4,s:Math.round(a.s),mode:TR.mode});lset('train.h',H.slice(-200))}
-function trResult(){const sc=TR.sc,a=TR.ans,{E,ok,n}=TR.last;const yes=b=>b?'<span class="tok">✓</span>':'<span class="tko">✗</span>';
+function trScore(){const sc=TR.sc,a=TR.ans;const dk=TR.dk||[];const dn=dk.filter(x=>x[1]).length;const std=a.r!=null&&sc.id;
+ let E=null,ok=null,n=dn,max=sc.det?Math.max(dk.length,3):dk.length;if(std){E=trExpect(sc,a);ok={fait:!!E.hit,tcl:E.tset.includes(a.t),codir:E.codirAmb?true:a.c===E.codir,mc:a.mc===sc.id+'|'+sc.ti};n+=Object.values(ok).filter(Boolean).length;max+=4}else if(sc.det&&!sc.det.err){max+=4}
+ TR.last={E,ok,n,max};TR.res.push([n,max]);const H=lget('train.h',[]);H.push({d:Date.now(),t:sc.det?'Appel détresse'+(sc.det.err?' · erreur':' · '+D.mc[sc.id].title):D.mc[sc.id].title,sc:n,max,s:Math.round(a.s),mode:TR.mode});lset('train.h',H.slice(-200))}
+function trResult(){const sc=TR.sc,a=TR.ans,{E,ok,n,max}=TR.last;const yes=b=>b?'<span class="tok">✓</span>':'<span class="tko">✗</span>';const last=TR.n>=TR.serie&&!TR.queue.length;
+ const dkh=(TR.dk||[]).length?`<div class="list">${TR.dk.map(([l,o,ans,expd])=>`<div class="row" style="cursor:default">${yes(o)}<div class="t"><b>${esc(l)}</b><small>Ta réponse : ${esc(ans)}${o?'':' · attendu : '+esc(expd)}</small></div></div>`).join('')}</div><div class="hint" style="margin-top:8px">Appel détresse : 1. écoute d’ambiance · 2. SMS au conducteur « ${esc(DET_SMS)} » · 3. appel orange = erreur → clore · sinon, d’après ce qui est entendu → équipe d’intervention. 10 min pour prendre en compte, déclencher les secours et envoyer une équipe. Statuts : ${IVS.join(' → ')}.</div>`:'';
+ const nav=`${last?`${TR.serie>1?`<div class="hint" style="margin-top:10px">Série terminée : <b>${TR.res.reduce((s,x)=>s+x[0],0)} / ${TR.res.reduce((s,x)=>s+x[1],0)}</b></div>`:''}<button class="btn big1" style="width:100%;margin-top:12px" id="trfin">Terminer</button>`:`<button class="btn red big1" style="width:100%;margin-top:12px" id="trnext">📞 ${TR.queue.length?'Prendre l’appel en attente':'Appel suivant'}</button>`}`;
+ if(!E)return `<h2>Résultat · ${n} / ${max} · ${mmss(a.s)}</h2>${dkh}${sc.det&&!sc.det.err?`<div class="hint warn" style="margin-top:8px">Ce n’était pas une erreur : à l’écoute, « ${esc(sc.det.amb)} ». Il fallait engager une équipe puis traiter l’incident (${esc(D.mc[sc.id].title)}).</div>`:''}${nav}`;
  const exp=sc.acc.map(x=>ISIS[x.r].n+(x.k==='A'?' (agent)':' (voyageur)'));const lg=(E.hit||sc.acc[0]||{}).logi;const LG=lg&&D.logi[lg];
  const tl=t=>t==='none'?'pas de classement':t;
- const last=TR.n>=TR.serie&&!TR.queue.length;
- return `<h2>Résultat · ${n} / 4 · ${mmss(a.s)}</h2>
- <div class="list">
+ return `<h2>Résultat · ${n} / ${max} · ${mmss(a.s)}</h2>${dkh}
+ <div class="list" style="margin-top:8px">
  <div class="row" style="cursor:default">${yes(ok.fait)}<div class="t"><b>Fait ISIS</b><small>Ta réponse : ${esc(ISIS[a.r].n)}${a.k?' ('+(a.k==='A'?'agent':'voyageur')+')':''}${ok.fait?'':'<br>Attendu : '+esc(exp.slice(0,3).join(' · '))}</small></div></div>
  <div class="row" style="cursor:default">${yes(ok.tcl)}<div class="t"><b>Niveau TCL</b><small>Ta réponse : ${tl(a.t)}${ok.tcl?'':' · attendu : '+E.tset.map(tl).join(' ou ')}</small></div></div>
  <div class="row" style="cursor:default">${yes(ok.codir)}<div class="t"><b>Astreinte CODIR</b><small>Ta réponse : ${a.c?'appeler':'ne pas appeler'}${ok.codir?'':' · attendu : '+(E.codir?'appeler (TCL2 ou TCL3)':'ne pas appeler')}</small></div></div>
@@ -2113,7 +2177,7 @@ function trResult(){const sc=TR.sc,a=TR.ans,{E,ok,n}=TR.last;const yes=b=>b?'<sp
  <h2>Le message attendu</h2><div class="card" style="padding:12px 14px"><pre class="relout">${esc(sc.full)}</pre></div>
  ${LG?`<h2>Les étapes du logigramme ${esc(lg)}</h2><div class="list">${LG.steps.map(s=>`<div class="row" style="cursor:default"><span class="num">${esc(s.n)}</span><div class="t"><b>${esc(s.t)}</b>${s.br&&s.br.length?`<small>${s.br.map(x=>esc(x.k+' → '+x.t)).join(' · ')}</small>`:''}</div></div>`).join('')}</div>`:''}
  <div class="list" style="margin-top:10px">${lg?pageRow(PGI(lg),'Logigramme'):''}${pageRow(PGI(sc.id),'Messages MC')}</div>
- ${last?`${TR.serie>1?`<div class="hint" style="margin-top:10px">Série terminée : <b>${TR.res.reduce((s,x)=>s+x,0)} / ${TR.res.length*4}</b></div>`:''}<button class="btn big1" style="width:100%;margin-top:12px" id="trfin">Terminer</button>`:`<button class="btn red big1" style="width:100%;margin-top:12px" id="trnext">📞 ${TR.queue.length?'Prendre l’appel en attente':'Appel suivant'}</button>`}`}
+ ${nav}`}
 TABOF.rel='fiches';TABOF.jrn='fiches';TABOF.train='fiches';
 
 // ================= SEARCH
