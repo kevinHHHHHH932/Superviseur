@@ -244,6 +244,12 @@ ol.todo li{cursor:pointer}ol.todo li.done{opacity:.5;text-decoration:line-throug
 details.ed{margin-top:4px}details.ed>summary{font-weight:700;color:var(--acc);cursor:pointer;padding:8px 0}
 @media(min-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rolesw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rolesw button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 14px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:112px}.rolesw button svg{width:28px;height:28px;color:var(--mute)}.rolesw button b{font-size:17px;line-height:1.2}.rolesw button span{font-size:12.5px;color:var(--mute);line-height:1.3}.rolesw button.on{border-color:var(--acc);background:var(--soft);box-shadow:var(--sh)}.rolesw button.on svg,.rolesw button.on b{color:var(--acc)}
+.netbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.netbar::-webkit-scrollbar{display:none}.netbar button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}.netbar button.on{background:var(--soft);color:var(--acc);border-color:var(--acc)}
+.lb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 7px;border-radius:7px;color:#fff;font-weight:800;font-size:13px;flex:none;border:0;margin-right:8px}.lb.s{min-width:0;height:20px;font-size:11px;padding:0 6px;margin:2px 3px 2px 0;border-radius:5px;cursor:pointer}
+h1 .lb{vertical-align:middle}
+.netc{padding:12px 14px;margin:8px 0}.netc .nh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.netc .nh b{font-size:15.5px}.netc .nh small{width:100%}.nadr{font-size:14px;margin:4px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nchips{display:flex;flex-wrap:wrap;margin:6px 0 2px}.netc>small{display:block;line-height:1.4}
+.onyx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px;font-size:12.5px;color:var(--mute)}.onyx b{display:block;color:var(--ink);font-size:14px}.ncomm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ncomm span{font-size:12.5px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 7px}.ncomm span.amb{border-style:dashed}
+.netpet{margin-top:4px;font-size:14px}.netpet small{display:block;color:var(--mute)}
 .bgrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.bgrid.one{grid-template-columns:minmax(0,1fr)}
 .bb{position:relative;border:1px solid var(--line);border-left:6px solid var(--c);background:var(--card);border-radius:16px;padding:14px 14px 13px;min-height:104px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;color:var(--ink);box-shadow:var(--sh);transition:transform .08s}
 .bb:active{transform:scale(.97)}.bb:hover{border-color:var(--c)}
@@ -459,14 +465,15 @@ const ICONS={
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>',
  ann:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg>',
  fiches:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+ net:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6h7M18 8.5v7M7.8 7.8l8.4 8.4"/></svg>',
  log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
-const TABS=[['home','Accueil'],['ann','Annuaire'],['fiches','Mémo'],['log','Journal']];
-const TABOF={settings:'fiches',sup:'fiches',astr:'fiches',tell:'home',voice:'home',memo:'fiches',home:'home',inc:'home',isis:'home',act:'home',pce:'home',msg:'home',ann:'ann',radio:'fiches',fiches:'fiches',refl:'fiches',book:'fiches',codes:'fiches',gloss:'fiches',log:'log',check:'log'};
+const TABS=[['home','Accueil'],['ann','Annuaire'],['net','Réseau'],['fiches','Mémo'],['log','Journal']];
+const TABOF={settings:'fiches',net:'net',sup:'fiches',astr:'fiches',tell:'home',voice:'home',memo:'fiches',home:'home',inc:'home',isis:'home',act:'home',pce:'home',msg:'home',ann:'ann',radio:'fiches',fiches:'fiches',refl:'fiches',book:'fiches',codes:'fiches',gloss:'fiches',log:'log',check:'log'};
 function navHtml(){return TABS.map(([k,l])=>`<button data-t="${k}">${ICONS[k]}<span>${l}</span></button>`).join('')}
 function goTab(t){go(t,undefined,{reset:1})}
 $('#bot').innerHTML=navHtml();
 $('#side').innerHTML='<div class="brand"><span class="logo">PCS</span>Superviseur<br><span class="sub" style="font-weight:600">PC Sécurité TCL'+(lget('name','')?' · '+esc(lget('name','')):'')+'</span></div>'+navHtml();
-document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>goTab(b.dataset.t==='fiches'?'memo':b.dataset.t==='ann'?'ann':b.dataset.t==='log'?store.get('lseg','log'):'home'));
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>goTab(b.dataset.t==='fiches'?'memo':b.dataset.t==='ann'?'ann':b.dataset.t==='net'?'net':b.dataset.t==='log'?store.get('lseg','log'):'home'));
 let cur=null,curArg;
 let navStack=[];
 function go(t,arg,o){o=o||{};const sn=document.getElementById('snack');if(sn)sn.classList.remove('on');if(window._flushFiche){window._flushFiche();window._flushFiche=null}
@@ -1807,6 +1814,105 @@ R.check=function(arg){const only=arg&&S.checklists[arg]?arg:null;
  view.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{Object.keys(st).forEach(x=>{if(x.startsWith(b.dataset.r))delete st[x]});store.set('ck',st);R.check(only)});
  if(only)view.insertAdjacentHTML('beforeend',`<button class="btn ghost" style="margin-top:12px;width:100%" onclick="_go('check')">Voir toutes les check-lists</button>`);
 };
+// ================= RÉSEAU (fiches 1.1 à 1.9)
+const NETR=S.reseau||null;
+const jsq=x=>esc(String(x).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
+const nk=s=>norm(s).replace(/[-–'’ʼ]/g,' ').replace(/\bsainte\b/g,'ste').replace(/\bsaint\b/g,'st').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const MODEN={metro:'Métro',tram:'Tram',funi:'Funiculaire',navi:'Navigône',rx:'Rhônexpress',bus:'Bus'};
+const MODEC={metro:'#1d1677',tram:'#0f8b8d',funi:'#b7791f',navi:'#2b6cb0',rx:'#c53030',bus:'#5f6587'};
+const NLINES=[];
+if(NETR){['metro','tram','funi','navi'].forEach(m=>(D.net.lines[m]||[]).forEach(l=>NLINES.push({...l,m:l.id==='RX'?'rx':m})));if(!NLINES.some(l=>l.m==='rx'))NLINES.push({m:'rx',id:'RX',t:NETR.rx.t,stops:NETR.rx.stops,code:''});(D.net.lines.bus||[]).forEach(l=>NLINES.push({m:'bus',id:l.id,ut:l.ut,t:'',stops:[]}))}
+const NUT=(D.net.lines.ut||[]);const utOf=id=>NUT.find(u=>u.id===id);
+const NPLACES={};NLINES.forEach(l=>(l.stops||[]).forEach((s,i,a)=>{const k=nk(s);const P=NPLACES[k]=NPLACES[k]||{n:s,k,lines:[]};P.lines.push({l,term:i===0||i===a.length-1})}));
+const COMM=NETR?NETR.communes.map(c=>{const al={'Décines-Charpieu':['Décines'],'Caluire-et-Cuire':['Caluire','Cuire'],'Vaulx-en-Velin':['Vaulx']}[c.n]||[];return {...c,keys:[c.n,...al].map(nk)}}):[];
+function communeOf(name){const k=' '+nk(name)+' ';const m=k.match(/ du (\d)(?:er|e) /);if(m)return COMM.find(c=>c.n==='Lyon '+(m[1]==='1'?'1er':m[1]+'e'));
+ return COMM.find(c=>c.keys.some(x=>k.includes(' '+x+' ')))}
+const PETN=()=>S.petales||[];
+function petHtml(c){if(!c)return `<div class="row" style="cursor:default"><div class="t"><b>Pétale SIA</b><small>Commune / arrondissement non précisé dans le classeur · voir la carte 1.9</small></div></div>`;
+ const one=p=>{const P=PETN().find(x=>x[0]===p)||[p,'',''];const o=NETR.onyx[p-1];return `<span class="tag" style="background:${P[2]}">${p}</span> <strong>${esc(P[1])}</strong> <small>Onyx ${o[0]} matin · ${o[1]} après-midi · ${o[2]} soir</small>`};
+ return `<div class="row" onclick="_go('net','pet:${c.p}')"><div class="t"><b>Pétale SIA · ${esc(c.n)}</b><div class="netpet">${one(c.p)}${c.alt?`<div style="margin-top:4px">ou ${one(c.alt)}</div><small class="mute">À cheval sur deux pétales : vérifier sur la carte 1.9.</small>`:''}</div></div><span>›</span></div>`}
+const lbadge=(l,small)=>`<span class="lb${small?' s':''}" style="background:${MODEC[l.m]}">${l.m==='metro'?'M ':''}${esc(l.id)}</span>`;
+const exploit=m=>m==='bus'?NETR.exploit.legers:NETR.exploit.lourds;
+function lineRow(l,extra){return `<div class="row" onclick="_go('net','line:${l.m}:${l.id}')">${lbadge(l)}<div class="t"><b>${esc(MODEN[l.m])} ${esc(l.id)}${l.t?' · '+esc(l.t):''}</b><small>${extra||((l.code?'Code MC '+l.code+' · ':'')+(l.m==='bus'?(utOf(l.ut)?'UT '+utOf(l.ut).t+' ('+l.ut+')':''):(l.stops.length+' arrêts')))}</small></div><span>›</span></div>`}
+function placeRow(P){return `<div class="row" onclick="_go('net','place:${jsq(P.n)}')"><div class="t"><b>${esc(P.n)}</b><small>${P.lines.map(x=>lbadge(x.l,1)).join(' ')}</small></div><span>›</span></div>`}
+function utCard(u,why){const ls=NLINES.filter(l=>l.m==='bus'&&l.ut===u.id);return `<div class="card netc"><div class="nh"><span class="lb" style="background:${MODEC.bus}">${u.id}</span><b>UT ${esc(u.t)}</b>${why?`<small class="mute">${esc(why)}</small>`:''}</div>
+ <div class="nadr">${esc(u.addr)} <button class="btn ghost sm" data-c="${esc(u.addr)}">Copier</button></div><small class="mute">${esc(NETR.exploit.legers)} · ${ls.length} lignes</small>
+ <div class="nchips">${ls.map(l=>`<button class="lb s" style="background:${MODEC.bus}" onclick="_go('net','line:bus:${l.id}')">${esc(l.id)}</button>`).join('')}</div></div>`}
+function agCard(a){return `<div class="card netc"><div class="nh"><span class="lb" style="background:var(--acc)">AG</span><b>Agence commerciale ${esc(a.n)}</b></div><div class="nadr">${esc(a.addr)} <button class="btn ghost sm" data-c="${esc(a.addr)}">Copier</button></div><small class="mute">${esc(a.m)}</small></div>`}
+function poleCard(p){return `<div class="card netc"><div class="nh"><span class="lb" style="background:var(--navy)">${p.i}</span><b>Pôle d’échanges · ${esc(p.n)}</b></div><div class="nchips">${p.m.map(x=>`<span class="lb s" style="background:#56608f">${esc(x)}</span>`).join('')}</div><small>${esc(p.v)}</small></div>`}
+const has=(name,keys)=>keys.some(k=>(' '+nk(name)+' ').includes(' '+nk(k)+' '));
+const MAPS=()=>['1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8','1.9'].map(PGI);
+R.net=function(arg){
+ if(!NETR){view.innerHTML='<h1>Réseau</h1><div class="hint">Contenu indisponible : mets à jour l\'appli.</div>';return}
+ arg=arg||'';const [kind,...rest]=arg.split(':');const a1=rest[0],a2=rest.slice(1).join(':');
+ const crumbs=`<div class="netbar">${[['','Accueil réseau'],['modes','Modes'],['ut','UT bus'],['ag','Agences'],['pole','Pôles'],['pet','Pétales SIA'],['maps','Cartes']].map(([k,t])=>`<button class="${(kind||'')===k||(k==='modes'&&kind==='mode')?'on':''}" onclick="_go('net','${k}',{noPush:${kind?1:0}})">${t}</button>`).join('')}</div>`;
+ let h='';
+ if(!kind){
+  const T=(k,c,t,d)=>`<button class="bb" style="--c:${c};min-height:104px" onclick="_go('net','${k}')"><b>${t}</b><span>${d}</span></button>`;
+  h=`<h1>Réseau</h1><div class="sub">Tape un arrêt, une ligne, une commune ou une UT dans la recherche en haut : tout s’affiche. Sinon, choisis ci-dessous.</div>
+  <div class="bgrid" style="margin-top:12px">${T('modes','var(--navy)','Modes et lignes','métro, tram, funi, Navigône, Rhônexpress, bus')}${T('ut','#5f6587','UT bus','9 unités de transport · lignes · adresses')}${T('ag','var(--acc)','Agences commerciales','5 agences · adresses')}${T('pole','var(--navy)','Pôles d’échanges','10 points de vigilance')}${T('pet','var(--red)','Pétales SIA','5 pétales · Onyx · communes')}${T('maps','var(--amber)','Cartes','plans 1.1 à 1.9')}</div>`;
+ }else if(kind==='modes'){
+  const cnt=m=>NLINES.filter(l=>l.m===m).length;
+  h=`<h1>Modes et lignes</h1><div class="list">${['metro','tram','funi','navi','rx','bus'].map(m=>`<div class="row" onclick="_go('net','mode:${m}')"><span class="lb" style="background:${MODEC[m]}">${MODEN[m].slice(0,4)}</span><div class="t"><b>${MODEN[m]}</b><small>${cnt(m)} ligne${cnt(m)>1?'s':''} · ${esc(exploit(m).split(' · ')[0])}</small></div><span>›</span></div>`).join('')}</div>`;
+ }else if(kind==='mode'){
+  const ls=NLINES.filter(l=>l.m===a1);
+  if(a1==='bus'){h=`<h1>Bus · ${ls.length} lignes</h1><div class="sub">${esc(NETR.exploit.legers)} · code MC : ${esc(D.net.chem.bus)}</div>${NUT.map(u=>utCard(u)).join('')}`}
+  else h=`<h1>${MODEN[a1]}</h1><div class="sub">${esc(exploit(a1))}</div><div class="list">${ls.map(l=>lineRow(l)).join('')}</div>${a1==='navi'?`<div class="hint" style="margin-top:8px">${esc(NETR.navnote)}</div>`:''}${a1==='rx'?`<div class="hint" style="margin-top:8px">${esc(NETR.rx.note)}</div>`:''}`;
+ }else if(kind==='line'){
+  const l=NLINES.find(x=>x.m===a1&&x.id===a2);if(!l){h='<h1>Ligne introuvable</h1>'}
+  else if(l.m==='bus'){const u=utOf(l.ut);h=`<h1>${lbadge(l)} Bus ${esc(l.id)}</h1><div class="sub">${esc(NETR.exploit.legers)}</div>${u?utCard(u,'dépôt de rattachement de la ligne'):''}<div class="hint">Les arrêts des lignes de bus ne figurent pas dans le classeur. Code MC : ${esc(D.net.chem.bus)}.</div>`}
+  else h=`<h1>${lbadge(l)} ${esc(MODEN[l.m])} ${esc(l.id)}</h1><div class="sub">${esc(l.t)}${l.code?' · code MC <b>'+esc(l.code)+'</b>':''}<br>${esc(exploit(l.m))}</div>
+   <h2>${l.stops.length} arrêts · terminus en gras</h2><div class="list">${l.stops.map((s,i,a)=>{const P=NPLACES[nk(s)];const o=P.lines.filter(x=>x.l!==l);return `<div class="row" onclick="_go('net','place:${jsq(s)}')"><span class="num">${i+1}</span><div class="t"><b style="font-weight:${i===0||i===a.length-1?800:500}">${esc(s)}</b>${o.length?`<small>${o.map(x=>lbadge(x.l,1)).join(' ')}</small>`:''}</div><span>›</span></div>`}).join('')}</div>`;
+ }else if(kind==='place'){
+  const P=NPLACES[nk(a1+(a2?':'+a2:''))];const nm=P?P.n:a1;
+  const po=NETR.poles.filter(p=>has(nm,p.k)),ag=NETR.agences.filter(x=>has(nm,x.k)),ut=NUT.filter(u=>has(nm,[u.t]));
+  const c=communeOf(nm);const modes=P?[...new Set(P.lines.map(x=>x.l.m))]:[];
+  h=`<h1>${esc(nm)}</h1><div class="sub">${modes.map(m=>MODEN[m]).join(' · ')}${modes.length?' · '+esc(exploit(modes[0]).split(' · ')[0]):''}</div>
+  ${P?`<h2>Lignes</h2><div class="list">${P.lines.map(x=>lineRow(x.l,(x.term?'<strong>Terminus</strong> · ':'')+(x.l.code?'code MC '+x.l.code+' · ':'')+esc(x.l.t))).join('')}</div>`:''}
+  ${po.length?`<h2>Pôle d’échanges</h2>${po.map(poleCard).join('')}`:''}
+  ${ag.length?`<h2>Agence commerciale</h2>${ag.map(agCard).join('')}`:''}
+  ${ut.length?`<h2>UT bus</h2>${ut.map(u=>utCard(u,'même nom de secteur')).join('')}`:''}
+  <h2>Pétale SIA</h2><div class="list">${petHtml(c)}</div>
+  <h2>Cartes</h2><div class="list">${[...new Set(modes.map(m=>({metro:'1.2',tram:'1.5',funi:'1.3',navi:'1.3',rx:'1.3'}[m])))].concat(po.length||ag.length?['1.8']:[],'1.9').map(i=>pageRow(PGI(i))).join('')}</div>`;
+ }else if(kind==='ut'){h=`<h1>UT bus</h1><div class="sub">${esc(NETR.exploit.legers)} · zones de la carte 1.6 indicatives</div>${NUT.map(u=>utCard(u)).join('')}<div class="list">${['1.6','1.7'].map(i=>pageRow(PGI(i))).join('')}</div>`}
+ else if(kind==='ag'){h=`<h1>Agences commerciales</h1>${NETR.agences.map(agCard).join('')}<div class="list">${['1.7','1.8'].map(i=>pageRow(PGI(i))).join('')}</div>`}
+ else if(kind==='pole'){h=`<h1>Pôles d’échanges</h1><div class="sub">La vigilance dépend du contexte, de l’heure, de l’affluence et des faits observés.</div>${NETR.poles.map(p=>`<div onclick="_go('net','place:${jsq(NPLACES[nk(p.n)]?p.n:(Object.values(NPLACES).find(P=>has(P.n,p.k))||{n:p.n}).n)}')" style="cursor:pointer">${poleCard(p)}</div>`).join('')}<div class="list">${pageRow(PGI('1.8'))}</div>`}
+ else if(kind==='pet'){const sel=+a1||0;
+  h=`<h1>Pétales SIA</h1><div class="sub">Dizaine = vacation (2 matin · 3 après-midi · 4 soir) · unité = n° du pétale</div>
+  ${PETN().filter(P=>!sel||P[0]===sel).map(P=>{const o=NETR.onyx[P[0]-1];const cs=COMM.filter(c=>c.p===P[0]||c.alt===P[0]);return `<div class="card netc"><div class="nh"><span class="lb" style="background:${P[2]}">${P[0]}</span><b>${esc(P[1])}</b></div>
+  <div class="onyx"><span>Matin <b>Onyx ${o[0]}</b></span><span>Après-midi <b>Onyx ${o[1]}</b></span><span>Soir <b>Onyx ${o[2]}</b></span></div>
+  <small class="mute">${cs.length} communes / arrondissements :</small><div class="ncomm">${cs.map(c=>`<span${c.alt?' class="amb" title="à cheval"':''}>${esc(c.n)}${c.alt?' *':''}</span>`).join('')}</div></div>`}).join('')}
+  ${sel?`<button class="btn ghost" style="width:100%;margin-top:8px" onclick="_go('net','pet')">Voir les 5 pétales</button>`:''}
+  <div class="hint" style="margin-top:8px">* à cheval sur deux pétales : vérifier sur la carte. Couleurs relevées sur la carte 1.9.</div><div class="list">${pageRow(PGI('1.9'))}</div>`}
+ else if(kind==='maps'){h=`<h1>Cartes du réseau</h1><div class="list">${MAPS().map(d=>pageRow(d)).join('')}${pageRow(PGI('3.3'),'Codes main courante & terminus')}</div>`}
+ view.innerHTML=crumbs+h;bindCopy();
+};
+// ----- recherche réseau
+const STOPW=new Set(['a','au','aux','de','des','du','d','la','le','les','l','en','et','sur','sous','un','une','ou','station','arret','ligne','lignes','pole']);
+const phon=w=>w.replace(/aulx|eaux|eau|aux|ault|au/g,'o').replace(/ph/g,'f').replace(/qu/g,'k').replace(/y/g,'i').replace(/(.)\1/g,'$1');
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function tokScore(q,toks){let best=0;const pq=phon(q);for(const t of toks){if(t===q)return 3;if(q.length>=2&&t.startsWith(q))best=Math.max(best,2);else if(q.length>=3){const pt=phon(t);if(pt===pq||(pq.length>=3&&pt.startsWith(pq)))best=Math.max(best,2);else if(lev(pq,pt)<=1||(pt.length>pq.length&&lev(pq,pt.slice(0,pq.length))<=1&&pq.length>=4))best=Math.max(best,1)}}return best}
+let NIDX=null;
+function netIdx(){if(NIDX)return NIDX;NIDX=[];if(!NETR)return NIDX;
+ Object.values(NPLACES).forEach(P=>NIDX.push({ty:'place',P,toks:P.k.split(' '),go:`_go('net','place:${jsq(P.n)}')`,html:()=>`<b>${esc(P.n)}</b><small>${P.lines.map(x=>lbadge(x.l,1)).join(' ')}</small>`}));
+ NLINES.forEach(l=>NIDX.push({ty:'line',l,toks:[norm(l.id)],mw:['metro','tram','bus','funiculaire','funi','navigone','rhonexpress','m','t','c'],go:`_go('net','line:${l.m}:${l.id}')`,html:()=>`<b>${lbadge(l,1)} ${MODEN[l.m]} ${esc(l.id)}</b><small>${l.m==='bus'?(utOf(l.ut)?'UT '+esc(utOf(l.ut).t):''):esc(l.t)+(l.code?' · code MC '+l.code:'')}</small>`}));
+ NUT.forEach(u=>NIDX.push({ty:'ut',toks:[norm(u.id),...nk(u.t).split(' '),'ut','depot'],go:`_go('net','ut')`,html:()=>`<b>UT ${esc(u.t)} (${u.id})</b><small>${esc(u.addr)}</small>`}));
+ NETR.poles.forEach(p=>{const P=Object.values(NPLACES).find(x=>has(x.n,p.k));NIDX.push({ty:'pole',toks:[...nk(p.n).split(' '),'pole','echanges','vigilance'],go:P?`_go('net','place:${jsq(P.n)}')`:`_go('net','pole')`,html:()=>`<b>Pôle d’échanges ${p.i} · ${esc(p.n)}</b><small>${esc(p.m.join(' · '))}</small>`})});
+ NETR.agences.forEach(a=>NIDX.push({ty:'ag',toks:[...nk(a.n).split(' '),'agence','commerciale'],go:`_go('net','ag')`,html:()=>`<b>Agence commerciale ${esc(a.n)}</b><small>${esc(a.addr)}</small>`}));
+ COMM.forEach(c=>NIDX.push({ty:'comm',toks:[...new Set(c.keys.join(' ').split(' '))],go:`_go('net','pet:${c.p}')`,html:()=>{const P=PETN().find(x=>x[0]===c.p)||[];return `<b>${esc(c.n)} · pétale ${c.p}${c.alt?' ou '+c.alt:''}</b><small>${esc(P[1]||'')} · Onyx ${NETR.onyx[c.p-1].join(' / ')}</small>`}}));
+ PETN().forEach(P=>NIDX.push({ty:'pet',toks:['petale','petales','sia',String(P[0]),...nk(P[1]).split(' '),...NETR.onyx[P[0]-1].map(String),'onyx'],go:`_go('net','pet:${P[0]}')`,html:()=>`<b>Pétale ${P[0]} · ${esc(P[1])}</b><small>Onyx ${NETR.onyx[P[0]-1].join(' / ')}</small>`}));
+ return NIDX}
+function netSearch(raw){const q=nk(raw).split(' ').filter(Boolean);if(!q.length||!NETR)return [];
+ const modeW=q.some(w=>['metro','ligne','tram','bus','m','funi','funiculaire','navigone','rhonexpress'].includes(w));
+ const qs=q.filter(w=>!STOPW.has(w)||(modeW&&w.length===1));if(!qs.length)return [];
+ const res=[];for(const e of netIdx()){let sc=0,hit=0;for(const w of qs){let s;if(e.ty==='line'){s=(w===e.toks[0])?(w.length===1&&!modeW?0:4):0;if(!s&&e.mw.includes(w))s=0}
+   else{if(w.length<2&&!/\d/.test(w))continue;s=tokScore(w,e.toks)}
+   if(s){sc+=s;hit++}}
+  if(hit)res.push([sc+(hit===qs.length?2:0),e])}
+ res.sort((a,b)=>b[0]-a[0]);if(!res.length)return [];const top=res[0][0];return res.filter(r=>r[0]>=Math.max(2,top*0.45)).slice(0,10).map(r=>r[1])}
+function netResultsHtml(raw){const r=netSearch(raw);if(!r.length)return '';
+ return `<h2>Réseau</h2><div class="list">${r.map(e=>`<div class="row" onclick="${e.go}"><span class="num" style="min-width:44px">${{place:'Arrêt',line:'Ligne',ut:'UT',ag:'Agence',comm:'SIA',pet:'SIA',pole:'Pôle'}[e.ty]}</span><div class="t">${e.html()}</div><span>›</span></div>`).join('')}</div>`}
+
 // ================= SEARCH
 const PIDX=PAGES.filter(d=>!['notes','cover','sommaire','divider'].includes(d.kind)).map(d=>({d,t:norm(d.id+' '+d.title+' '+d.sub),x:norm(d.text)}));
 function hl(s,q){let h=esc(s);q.forEach(w=>{if(w.length<2)return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(re,'<span class="hl">$1</span>')});return h}
@@ -1821,6 +1927,7 @@ function search(raw){
  const ir=ISIS.map((r,i)=>[r,i]).filter(([r])=>q.every(w=>norm(r.f1+' '+r.f2+' '+r.f3+' '+r.n).includes(w))).slice(0,12);
  const words=raw.trim().split(/\s+/);
  view.innerHTML=`<h1>Résultats</h1><div class="sub">« ${esc(raw)} »</div>
+ ${netResultsHtml(raw)}
  ${ir.length?`<h2>Faits ISIS · gérer l'incident</h2><div class="list">${ir.map(([r,i])=>natRow(r,i,true)).join('')}</div>`:''}
  ${gr.length?`<h2>Glossaire</h2><div class="list">${gr.map(([s,d])=>`<div class="row" style="cursor:default"><span class="num" style="min-width:110px">${esc(s)}</span><div class="t">${esc(d)}</div></div>`).join('')}</div>`:''}
  ${cr.length||sr.length?`<h2>Codes</h2><div class="list">${cr.map(c=>`<div class="row" onclick="_go('codes')"><span class="num">${c[1]}</span><div class="t"><b>Code MC ${c[2]}</b><small>${esc(c[0])} · ${esc(c[3])}</small></div></div>`).join('')}${sr.map(c=>`<div class="row" onclick="_go('radio')"><span class="num">SSI</span><div class="t"><b>${c[0]} · ${c[1]}</b></div></div>`).join('')}</div>`:''}
