@@ -1539,6 +1539,7 @@ R.memo=function(arg){
   [`_go('pce')`,'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture',I.pc],
   [`_go('ogl')`,'var(--acc)','Groupama Stadium','matrice · dossier · diffusion · PCE à H-4',I.p],
   [`_open(${PGI('9.1').p})`,'#7a8f3b','Bons de commande ADS','gardiennage MSP · fiche 9.1',I.p],
+  [`_open(${PGI('5.7').p})`,'var(--red)','Événement grave STRMTG','réseau guidé · appels dans l’heure · courriel 24 h',I.w],
   [`_go('sup')`,'var(--acc)','Fiches superviseur','partie 5 · rôle, prise de poste, management',I.u]];
  const CO=Object.keys(T).filter(k=>!['refl','msg','radio','codes'].includes(k)).map(k=>T[k]);
  const tiles=L=>L.map(([on,c,t,d,ic])=>`<button class="bb" style="--c:${c};min-height:118px" onclick="${on}">${svgI(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
@@ -1980,14 +1981,15 @@ function netIdx(){if(NIDX)return NIDX;NIDX=[];if(!NETR)return NIDX;
  COMM.forEach(c=>NIDX.push({ty:'comm',toks:[...new Set(c.keys.join(' ').split(' '))],go:`_go('net','pet:${c.p}')`,html:()=>{const P=PETN().find(x=>x[0]===c.p)||[];return `<b>${esc(c.n)} · pétale ${c.p}${c.alt?' ou '+c.alt:''}</b><small>${esc(P[1]||'')} · Onyx ${NETR.onyx[c.p-1].join(' / ')}</small>`}}));
  PETN().forEach(P=>NIDX.push({ty:'pet',toks:['petale','petales','sia',String(P[0]),...nk(P[1]).split(' '),...NETR.onyx[P[0]-1].map(String),'onyx'],go:`_go('net','pet:${P[0]}')`,html:()=>`<b>Pétale ${P[0]} · ${esc(P[1])}</b><small>Onyx ${NETR.onyx[P[0]-1].join(' / ')}</small>`}));
  return NIDX}
+let NETTOP=0;
 function netSearch(raw){const q=nk(raw).split(' ').filter(Boolean);if(!q.length||!NETR)return [];
  const modeW=q.some(w=>['metro','ligne','tram','bus','m','funi','funiculaire','navigone','rhonexpress'].includes(w));
  const qs=q.filter(w=>!STOPW.has(w)||(modeW&&w.length===1));if(!qs.length)return [];
- const res=[];for(const e of netIdx()){let sc=0,hit=0;for(const w of qs){let s;if(e.ty==='line'){s=(w===e.toks[0])?(w.length===1&&!modeW?0:4):0;if(!s&&e.mw.includes(w))s=0}
+ const res=[];for(const e of netIdx()){let sc=0,hit=0,strong=0;for(const w of qs){let s;if(e.ty==='line'){s=(w===e.toks[0])?(w.length===1&&!modeW?0:4):0;if(!s&&e.mw.includes(w))s=0}
    else{if(w.length<2&&!/\d/.test(w))continue;s=tokScore(w,e.toks)}
-   if(s){sc+=s;hit++}}
-  if(hit)res.push([sc+(hit===qs.length?2:0),e])}
- res.sort((a,b)=>b[0]-a[0]);if(!res.length)return [];const top=res[0][0];return res.filter(r=>r[0]>=Math.max(2,top*0.45)).slice(0,10).map(r=>r[1])}
+   if(s){sc+=s;hit++;if(s>=2)strong++}}
+  if(hit&&strong)res.push([sc+(hit===qs.length?2:0),e])}
+ res.sort((a,b)=>b[0]-a[0]);NETTOP=res.length?res[0][0]:0;if(!res.length)return [];const top=res[0][0];return res.filter(r=>r[0]>=Math.max(2,top*0.45)).slice(0,10).map(r=>r[1])}
 function netResultsHtml(raw){const r=netSearch(raw);if(!r.length)return '';
  return `<h2>Réseau</h2><div class="list">${r.map(e=>`<div class="row" onclick="${e.go}"><span class="num" style="min-width:44px">${{place:'Arrêt',line:'Ligne',ut:'UT',ag:'Agence',comm:'SIA',pet:'SIA',pole:'Pôle'}[e.ty]}</span><div class="t">${e.html()}</div><span>›</span></div>`).join('')}</div>`}
 
@@ -2251,7 +2253,7 @@ function search(raw){
  const ir=ISIS.map((r,i)=>[r,i]).filter(([r])=>q.every(w=>norm(r.f1+' '+r.f2+' '+r.f3+' '+r.n).includes(w))).slice(0,12);
  const words=raw.trim().split(/\s+/);
  view.innerHTML=`<h1>Résultats</h1><div class="sub">« ${esc(raw)} »</div>
- ${netResultsHtml(raw)}
+ ${(()=>{window._netH=netResultsHtml(raw);return NETTOP>=5||!pr.length?window._netH:''})()}
  ${ir.length?`<h2>Faits ISIS · gérer l'incident</h2><div class="list">${ir.map(([r,i])=>natRow(r,i,true)).join('')}</div>`:''}
  ${gr.length?`<h2>Glossaire</h2><div class="list">${gr.map(([s,d])=>`<div class="row" style="cursor:default"><span class="num" style="min-width:110px">${esc(s)}</span><div class="t">${esc(d)}</div></div>`).join('')}</div>`:''}
  ${cr.length||sr.length?`<h2>Codes</h2><div class="list">${cr.map(c=>`<div class="row" onclick="_go('codes')"><span class="num">${c[1]}</span><div class="t"><b>Code MC ${c[2]}</b><small>${esc(c[0])} · ${esc(c[3])}</small></div></div>`).join('')}${sr.map(c=>`<div class="row" onclick="_go('radio')"><span class="num">SSI</span><div class="t"><b>${c[0]} · ${c[1]}</b></div></div>`).join('')}</div>`:''}
@@ -2259,7 +2261,7 @@ function search(raw){
    const oc=d.kind==='logi'?`_go('reflx','${d.id}')`:d.kind==='mc'&&d.of?`_go('reflx','${d.of}')`:`_open(${d.p})`;
    return `<div class="row" onclick="${oc}"><span class="num">${esc(d.id)}</span><div class="t"><b>${hl(d.title,words)}</b><small>${ex?hl(ex,words):esc(d.sub)} · p. ${d.p}</small></div><span>›</span></div>`}).join(''):'<div class="empty">Aucune fiche.</div>'}</div></div>
  <div><h2>Contacts · ${ar.length}</h2><div class="list">${ar.length?ar.slice(0,30).map(annRow).join(''):'<div class="empty">Aucun contact.</div>'}</div>
- ${ar.length>30?`<button class="btn ghost" style="margin-top:8px;width:100%" id="annall">Voir les ${ar.length} contacts</button>`:''}</div></div>`;
+ ${ar.length>30?`<button class="btn ghost" style="margin-top:8px;width:100%" id="annall">Voir les ${ar.length} contacts</button>`:''}</div></div>${NETTOP>=5||!pr.length?'':window._netH}`;
  view.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>window._pick(+b.dataset.ri));
  bindCopy();const aa=$('#annall');if(aa)aa.onclick=()=>{store.set('annCat','Tout');go('ann',raw)};
 }
