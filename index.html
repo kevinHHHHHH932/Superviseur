@@ -1540,6 +1540,7 @@ R.memo=function(arg){
   [`_go('jrn')`,'var(--ok)','Journaux PCS','à diffuser aujourd’hui : '+jrnDue().map(x=>x[1].replace('Journal ','')).join(', '),I.ok],
   [`_go('rel')`,'var(--navy)','Relève de vacation',relDone()?'faite à '+relDone().h:'avant '+VACEND[vacNow()],I.tl],
   [`_go('pce')`,'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture',I.pc],
+  [`_go('ogl')`,'var(--acc)','Groupama Stadium','matrice · dossier · diffusion · PCE à H-4',I.p],
   [`_go('sup')`,'var(--acc)','Fiches superviseur','partie 5 · rôle, prise de poste, management',I.u]];
  const CO=Object.keys(T).filter(k=>!['refl','msg','radio','codes'].includes(k)).map(k=>T[k]);
  const tiles=L=>L.map(([on,c,t,d,ic])=>`<button class="bb" style="--c:${c};min-height:118px" onclick="${on}">${svgI(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
@@ -1791,6 +1792,7 @@ R.sup=function(){
  ${tile("_go('jrn')",'var(--ok)','Journaux PCS','à diffuser aujourd’hui : '+jrnDue().map(x=>x[1].replace('Journal ','')).join(', '))}
  ${tile("_go('rel')",'var(--navy)','Relève de vacation',relDone()?'faite à '+relDone().h:'avant '+VACEND[vacNow()])}
  ${tile("_go('pce')",'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture')}
+ ${tile("_go('ogl')",'var(--acc)','Groupama Stadium','matrice · dossier · diffusion')}
  ${tile("_open("+PGI('2.1').p+")",'var(--acc)','Prise de poste opérateur','fiche 2.1 · check-list '+cn('prise'))}
  </div>
  <h2>Fiches de la partie 5</h2><div class="list">${['5.1','5.2','5.3','5.4','5.5','5.6'].map(i=>pageRow(PGI(i))).join('')}</div>
@@ -2091,6 +2093,32 @@ R.det=function(){let o=detCur();
  if(b('#dnew'))b('#dnew').onclick=()=>{lset('det',null);go('home')};
 };
 TABOF.det='home';
+
+// ================= GROUPAMA STADIUM (fiche 5.3)
+R.ogl=function(){const G=S.ogl;if(!G){view.innerHTML='<h1>Groupama Stadium</h1><div class="hint">Contenu indisponible : mets à jour l’appli.</div>';return}
+ const k='ogl.'+todayIso();const st=lget(k,{});const ev=st.ev||'';
+ let pce='';if(/^\d{2}:\d{2}$/.test(ev)){const [h,m]=ev.split(':').map(Number);const t=(h*60+m-240+1440)%1440;pce=String(Math.floor(t/60)).padStart(2,'0')+'h'+String(t%60).padStart(2,'0')}
+ const pathRow=pth=>`<div class="astrp"><code>${esc(pth)}</code><button class="btn ghost sm" data-cp="${esc(pth)}">Copier</button></div>`;
+ const n=G.ck.filter((_,i)=>st['c'+i]).length;
+ view.innerHTML=`<h1>Groupama Stadium</h1><div class="sub">Feuilles de match et dispositifs événementiels · fiche 5.3</div>
+ <div class="hint" style="margin-top:10px">${md(G.resp)}</div>
+ <div class="row2" style="grid-template-columns:1fr 1fr"><div><label class="l">Heure de l’événement</label><input class="f" type="time" id="oev" value="${esc(ev)}"></div><div><label class="l">Ouverture du PCE (H-4)</label><div class="f" style="display:flex;align-items:center;font-weight:800">${pce||'—'}</div></div></div>
+ <h2>1 · Récupérer la matrice</h2>${pathRow(G.mat)}
+ <h2>2 · Mettre à jour la matrice</h2><div class="hint warn">⚠ ${md(G.vig)}</div>
+ <div class="list" style="margin-top:8px">${G.rows.map(([a,b])=>`<div class="row" style="cursor:default;align-items:flex-start"><div class="t"><b>${esc(a)}</b><small>${md(b)}</small></div></div>`).join('')}</div>
+ <div class="sub" style="margin-top:6px">${md(G.bus)}</div>
+ <h2>3 · Constituer le dossier</h2><div class="sub">${md(G.fus)}</div>
+ <div class="list" style="margin-top:6px">${G.docs.map((d,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t"><b>${esc(d)}</b>${i>=6?'<small>document permanent · ne pas imprimer</small>':''}</div></div>`).join('')}</div>
+ <div class="sub" style="margin-top:6px">Documents 7, 8 et 9 :</div>${pathRow(G.perm)}
+ <h2>4 · Diffuser par mail (PDF compilé)</h2><div class="list">${G.dest.map(d=>`<div class="row" style="cursor:default"><div class="t"><b>${esc(d)}</b></div></div>`).join('')}</div>
+ <h2>5 · Imprimer</h2><div class="hint">${md(G.imp)}</div>
+ <div class="card astrck"><div class="ckt">6 · Vérification finale <small>${n} / ${G.ck.length}</small></div>${G.ck.map((t,i)=>`<label class="ckr"><input type="checkbox" data-o="${i}" ${st['c'+i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+ <div class="list" style="margin-top:12px">${pageRow(PGI('5.3'))}</div>`;
+ view.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(b.dataset.cp));
+ $('#oev').onchange=e=>{const s=lget(k,{});s.ev=e.target.value;lset(k,s);R.ogl()};
+ view.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{const s=lget(k,{});s['c'+c.dataset.o]=c.checked;lset(k,s);const card=c.closest('.astrck');card.querySelector('.ckt small').textContent=[...card.querySelectorAll('input')].filter(x=>x.checked).length+' / '+G.ck.length});
+};
+TABOF.ogl='fiches';
 
 // ================= ENTRAÎNEMENT
 let TR=null;
