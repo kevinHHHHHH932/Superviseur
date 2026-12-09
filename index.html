@@ -519,7 +519,7 @@ function pageRow(d,extra){
  const k=d.kind==='logi'?'<span class="tag" style="background:#3b4a8f">LOGI</span> ':d.kind==='mc'?'<span class="tag" style="background:#56608f">MC</span> ':'';
  return `<div class="row" onclick="_open(${d.p})"><span class="num">${esc(d.id||'')}</span><div class="t"><b>${k}${esc(d.title)}</b><small>${esc(extra||d.sub||'')} · p. ${d.p}</small></div><span style="color:var(--mute)">›</span></div>`}
 function vacKey(){const d=new Date();const h=d.getHours();const s=h>=4&&h<12?'M':h>=12&&h<20?'A':'N';if(h<4)d.setDate(d.getDate()-1);return d.toDateString()+'-'+s}
-function todayInfo(){const d=new Date();const dow=d.getDay(),dom=d.getDate();const j=['Quotidien'];if(dow===2)j.push('Hebdo');if(dow===2&&dom<=7)j.push('Mensuel');return j}
+function todayInfo(){const d=new Date();const dow=d.getDay(),dom=d.getDate();const j=['Quotidien'];if(dow===2)j.push('Hebdo');if(dom===1)j.push('Mensuel');return j}
 // journal & incidents
 function addLog(t,h){const l=store.get('log',[]);const d=new Date();l.push({h:h||hhmm(d),d:d.toISOString(),t});store.set('log',l)}
 const incs=()=>store.get('inc',[]);
@@ -1976,7 +1976,7 @@ const VACN={M:'Matin',A:'Après-midi',N:'Nuit'};
 function vacNow(){const h=new Date().getHours();return h>=4&&h<12?'M':h>=12&&h<20?'A':'N'}
 const vacNext=v=>({M:'A',A:'N',N:'M'}[v]);
 const VACEND={M:'12h00',A:'20h00',N:'04h00'};
-function jrnDue(d){d=d||new Date();const wd=d.getDay(),dom=d.getDate();const L=[['jq','Journal quotidien']];if(wd===2)L.push(['jh','Journal hebdomadaire']);if(wd===2&&dom<=7)L.push(['jm','Journal mensuel']);return L}
+function jrnDue(d){d=d||new Date();const wd=d.getDay(),dom=d.getDate();const L=[['jq','Journal quotidien']];if(wd===2)L.push(['jh','Journal hebdomadaire']);if(dom===1)L.push(['jm','Journal mensuel']);return L}
 function todoState(){return lget('todo.'+todayIso(),{})}
 function todoSet(k,v){const s=todoState();if(v)s[k]=v;else delete s[k];lset('todo.'+todayIso(),s)}
 function relDone(){const L=lget('rel',[]);const vk=vacKey();return L.find(r=>r.vk===vk)}
@@ -1999,7 +1999,7 @@ R.jrn=function(){const due=jrnDue();const st=todoState();const rk='jrnr.'+todayI
  const fP=PGI('5.6');
  view.innerHTML=`<h1>Journaux PCS</h1><div class="sub">Édition entre 05h00 et 06h00 · fiche 5.6</div>
  <div class="list" style="margin-top:10px">${due.map(([k,t])=>{const d=st[k];const line=(d||hhmm(new Date())).replace(':','h')+' · '+t+' diffusé à la liste de diffusion.';return `<div class="row" style="cursor:default;align-items:flex-start"><span class="num" style="min-width:26px">${d?'✓':'•'}</span><div class="t"><b>${esc(t)}</b><small>${d?'Diffusé à '+esc(d):'À diffuser'}</small>${d?`<div class="nadr"><small>Trace main courante : « ${esc(line)} »</small><button class="btn ghost sm" data-c="${esc(line)}">Copier</button></div>`:''}</div><button class="btn ${d?'ghost':''} sm" data-j="${k}">${d?'Annuler':'Diffusé'}</button></div>`}).join('')}</div>
- <div class="hint" style="margin-top:8px">Quotidien : chaque jour · Hebdomadaire : le mardi · Mensuel : le 1er mardi du mois.</div>
+ <div class="hint" style="margin-top:8px">Quotidien : chaque jour · Hebdomadaire : le mardi · Mensuel : le 1er du mois.</div>
  <h2>Règles de création · dans l’ordre</h2><div class="card astrck" style="margin-top:4px">${J.rules.map((r,i)=>`<label class="ckr"><input type="checkbox" data-r="${i}" ${rs[i]?'checked':''}><span><strong>${i+1}.</strong> ${esc(r)}</span></label>`).join('')}</div>
  <div class="list" style="margin-top:10px"><div class="row" onclick="_go('check','journaux')"><div class="t"><b>Check-list avant diffusion</b><small>${S.checklists.journaux.items.length} points · fiche 5.6</small></div><span>›</span></div>${fP?pageRow(fP):''}</div>
  <h2>Contrôle SMS · incidents TCL saisis dans l’appli depuis hier 05h00 · ${tcls.length}</h2>
