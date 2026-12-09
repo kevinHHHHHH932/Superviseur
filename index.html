@@ -247,6 +247,13 @@ details.ed{margin-top:4px}details.ed>summary{font-weight:700;color:var(--acc);cu
 .detclk{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--amber)}.detclk b{font:800 26px ui-monospace,Menlo,monospace;color:var(--amber)}.detclk span{font-size:13px;color:var(--mute)}.detclk.ko{border-color:var(--red)}.detclk.ko b{color:var(--red)}.detclk.ok{border-color:var(--ok)}.detclk.ok b{color:var(--ok)}
 .ivc{padding:10px 12px;margin:8px 0}.ivs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.ivs span{font-size:11px;text-align:center;padding:6px 2px;border-radius:8px;background:var(--card2);color:var(--mute);line-height:1.2}.ivs span.on{background:var(--soft);color:var(--acc);font-weight:700}.ivs small{display:block;font-weight:800}
 .detban{display:flex;align-items:center;gap:8px;width:100%;background:var(--red);color:#fff;border:0;border-radius:14px;padding:12px 14px;margin:10px 0 0;font-size:15px;text-align:left;cursor:pointer;animation:detp 1.6s infinite}.detban span{flex:1;font-size:13px;opacity:.9}.detban em{font-style:normal;font-size:20px}@keyframes detp{50%{opacity:.82}}
+.twh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 6px}.twh b{font-size:14px}.twh span{font-size:11.5px;color:var(--mute);text-align:right}
+.tw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 14px}.twi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;min-width:0}.twi i{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:11px;color:#fff;background:var(--mute)}.twi span{min-width:0}.twi{align-items:flex-start}.twi i{margin-top:1px}.twi b{display:block;font-size:12.5px;line-height:1.25}.twi small{display:block;font-size:11px;color:var(--mute);line-height:1.3}.twi em{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--mute);margin-top:2px}.twi.late em{color:var(--red)}.twi.now em{color:var(--amber)}.twi.ok em{color:var(--ok)}
+.twi.late{border-color:var(--red)}.twi.late i{background:var(--red)}.twi.now{border-color:var(--amber)}.twi.now i{background:var(--amber)}.twi.ok i{background:var(--ok)}.twi.ok b{color:var(--mute);font-weight:600}
+@media(min-width:900px){.tw{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tchip{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 14px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;box-shadow:var(--sh)}.tchip i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff;background:var(--mute)}.tchip span{flex:1;min-width:0}.tchip b{display:block;font-size:14.5px}.tchip small{font-size:12px;color:var(--mute)}.tchip em{font-style:normal;color:var(--mute);font-size:18px}
+.tchip.late{border-color:var(--red)}.tchip.late i{background:var(--red)}.tchip.now{border-color:var(--amber)}.tchip.now i{background:var(--amber)}.tchip.ok i{background:var(--ok)}
+.shortcuts{display:flex;gap:8px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}.shortcuts button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px 7px 7px;font-size:13px;font-weight:600;cursor:pointer}.shortcuts i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:12px;font-weight:800}
 .todo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0 12px;box-shadow:var(--sh)}.todoh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 6px}.todoh b{font-size:15px}.todoh span{font-size:12px;color:var(--mute)}
 .todor{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;text-align:left;color:var(--ink);cursor:pointer}.todor i{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;background:var(--card2);color:var(--mute)}.todor span{flex:1;min-width:0}.todor b{display:block;font-size:14px;line-height:1.25}.todor small{font-size:12px;color:var(--mute)}.todor em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 .todor.ok i{background:var(--ok);color:#fff}.todor.ok em{color:var(--ok)}.todor.now i{background:var(--amber);color:#fff}.todor.now em{color:var(--amber)}.todor.late i{background:var(--red);color:#fff}.todor.late em{color:var(--red)}.todor.ok b{color:var(--mute);font-weight:600}
@@ -456,7 +463,7 @@ function syncInit(){
 function refresh(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(document.querySelector('.confirm'))return;if(cur==='search')return;if(R[cur])R[cur](curArg)}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’ʼ']/g,"'");
-const PN=['','Le réseau','Prendre son poste','La fiche incident','Les messages TCL','Le rôle du superviseur','PC Événementiel / PC Crise','Procédures réflexes','Répertoire'];
+const PN=['','Le réseau','Prendre son poste','La fiche incident','Les messages TCL','Le rôle du superviseur','PC Événementiel / PC Crise','Procédures réflexes','Répertoire','Moyens de sécurité privée'];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)}
 function copy(txt){const done=()=>toast('Copié');
  function fb(){const a=document.createElement('textarea');a.value=txt;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('Copie impossible')}a.remove()}
@@ -542,27 +549,17 @@ R.home=function(){
  view.innerHTML=`
  <div class="hhead"><div><div class="sub">${esc(date.charAt(0).toUpperCase()+date.slice(1))}</div><b style="font-size:18px">Bonjour${lget('name','')?' '+esc(lget('name','')):''}</b></div><div class="clock" id="clk">${hhmm(d)}</div></div>
  ${(()=>{const o=detCur();return o&&!o.end?`<button class="detban" onclick="_go('det')">🚨 <b>Appel détresse en cours</b> <span>${esc([o.l?'Bus '+o.l:'',o.p].filter(Boolean).join(' · '))}</span><em>›</em></button>`:''})()}
- ${todayCard()}
+ ${todayWidgets()}
  <div class="hub">
-  <button class="tile t1" onclick="_go('isis',{p:[]})">${I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>')}<span class="tx"><b>Incident</b><small>par famille ISIS</small></span></button>
-  <button class="tile t2" onclick="_go('ann')">${I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>')}<span class="tx"><b>Annuaire</b><small>interne · externe</small></span></button>
-  <button class="tile t3 ${pon?'live':''}" onclick="_go('pce')">${I('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')}<span class="tx"><b>${pon?'PC en cours':'PC Crise'}</b><small>${pon?'depuis <span data-since="'+pce.start+'">'+since(pce.start)+'</span>':'événementiel · crise'}</small></span></button>
-  <button class="tile t4" onclick="_go('memo')">${I('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')}<span class="tx"><b>Mémo</b><small>réflexes · radio · codes</small></span></button>
+  <button class="tile t1" onclick="_go('isis',{p:[]})">${I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>')}<span class="tx"><b>Déclarer un incident</b><small>par famille ISIS</small></span></button>
+  <button class="tile t2" onclick="_go('rel')">${I('<path d="M4 7h13l-3-3M20 17H7l3 3"/>')}<span class="tx"><b>Relève</b><small>faire · recevoir</small></span></button>
+  <button class="tile t3 ${pon?'live':''}" onclick="_go('pce')">${I('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')}<span class="tx"><b>${pon?'PC en cours':'PCE · PCC'}</b><small>${pon?'depuis <span data-since="'+pce.start+'">'+since(pce.start)+'</span>':'événementiel · crise'}</small></span></button>
+  <button class="tile t4" onclick="_go('train')">${I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')}<span class="tx"><b>Entraînement</b><small>un appel arrive</small></span></button>
   <button class="hubc" id="hubtell" aria-label="Raconter un incident"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Raconter</span></button>
  </div>
- <div class="hubl">Touche <b>Raconter</b> et décris l'incident comme il vient : la fiche se remplit.</div>
  ${open.length?`<h2>Incidents en cours · ${open.length}</h2><div class="incs">${open.map(o=>`<div class="inccard"><div class="it"><span class="dot"></span><div><b>${esc(o.title)}</b><small>${esc(where(o)||'lieu à préciser')} · ${esc((o.f&&o.f.heure)||o.h)}</small></div></div>
   <div class="ia"><button class="bgo" data-cont="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>Continuer</button><button class="bstop" data-stop="${esc(o.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>Clôturer</button></div></div>`).join('')}</div>`:''}
- <h2>Compléments</h2>
- <div class="minis">
-  <button class="mini" onclick="_go('det')"><i style="background:var(--red);color:#fff">D</i><span><b>Appel détresse</b><small>écoute · SMS · intervention</small></span></button>
-  <button class="mini" onclick="_go('msg')"><i>TCL</i><span><b>Message TCL</b><small>hors incident</small></span></button>
-  <button class="mini" onclick="_go('radio')"><i>R</i><span><b>Radio · Onyx</b><small>pétales, SSI, TETRA</small></span></button>
-  <button class="mini" onclick="_go('log')"><i>${logs.length}</i><span><b>Journal de vacation</b><small>notes libres</small></span></button>
-  <button class="mini" onclick="_go('check')"><i>✓</i><span><b>Check-lists</b><small>prise de poste, journaux</small></span></button>
- </div>
- ${recent.length?`<h2>Clos récemment</h2><div class="list">${recent.map(o=>`<div class="row" onclick="_go('inc',{id:'${esc(o.id)}'})"><div class="t"><b>${esc(o.title)}</b><small>${esc(where(o)||'—')} · clos à ${esc(o.endH||'')}</small></div><span style="color:var(--mute)">›</span></div>`).join('')}</div>`:''}
- <div class="discreet"><button onclick="_go('check')">Rappel : journaux PCS ${todayInfo().join(' + ').toLowerCase()} entre 05:00 et 06:00 ›</button></div>
+ <div class="shortcuts"><button onclick="_go('det')"><i style="background:var(--red)">!</i>Appel détresse</button></div>
  <div class="foot">Aide-mémoire tiré du classeur v2.0 — la référence reste le Référentiel unique. Diffusion restreinte.</div>`;
  window._tellPending=null;window._refait=null;$('#hubtell').onclick=()=>go('tell');
  view.querySelectorAll('[data-cont]').forEach(b=>b.onclick=()=>go('inc',{id:b.dataset.cont}));
@@ -1541,6 +1538,7 @@ R.memo=function(arg){
   [`_go('rel')`,'var(--navy)','Relève de vacation',relDone()?'faite à '+relDone().h:'avant '+VACEND[vacNow()],I.tl],
   [`_go('pce')`,'var(--navy)','PC Événementiel / Crise','ouverture · Teams · clôture',I.pc],
   [`_go('ogl')`,'var(--acc)','Groupama Stadium','matrice · dossier · diffusion · PCE à H-4',I.p],
+  [`_open(${PGI('9.1').p})`,'#7a8f3b','Bons de commande ADS','gardiennage MSP · fiche 9.1',I.p],
   [`_go('sup')`,'var(--acc)','Fiches superviseur','partie 5 · rôle, prise de poste, management',I.u]];
  const CO=Object.keys(T).filter(k=>!['refl','msg','radio','codes'].includes(k)).map(k=>T[k]);
  const tiles=L=>L.map(([on,c,t,d,ic])=>`<button class="bb" style="--c:${c};min-height:118px" onclick="${on}">${svgI(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
@@ -1660,7 +1658,7 @@ R.reflx=function(id){
 TABOF.reflx='fiches';
 R.book=function(){
  const groups={};PAGES.forEach(d=>{if(['notes','cover','divider'].includes(d.kind))return;const k=d.part||0;(groups[k]=groups[k]||[]).push(d)});
- view.innerHTML=seg('fiches','book')+`<div class="sub">Les 104 pages du classeur imprimé. Glisse à gauche ou à droite pour tourner les pages.</div>
+ view.innerHTML=seg('fiches','book')+`<div class="sub">Les ${PAGES.length} pages du classeur imprimé. Glisse à gauche ou à droite pour tourner les pages.</div>
  ${Object.keys(groups).sort((a,b)=>(a==0?99:a)-(b==0?99:b)).map(k=>`<h2>${k==0?'Généralités et annexes':'Partie '+k+' · '+PN[k]}</h2><div class="list">${groups[k].map(d=>pageRow(d)).join('')}</div>`).join('')}`;
 };
 R.codes=function(){
@@ -2010,6 +2008,15 @@ function tasksToday(){const d=new Date(),h=d.getHours(),m=d.getMinutes(),wd=d.ge
  const v=vacNow(),r=relDone();const endH={M:12,A:20,N:4}[v];const left=((endH-h+24)%24)*60-m;
  T.push({k:'rel',t:'Relève de vacation · '+VACN[v]+' → '+VACN[vacNext(v)],w:'avant '+VACEND[v],go:"_go('rel')",done:r?r.h:'',cls:r?'ok':left<=60?'now':'later'});
  return T}
+function todayWidgets(){const T=tasksToday();const lab={ok:'fait',late:'en retard',now:'maintenant',later:'à faire'};const ic={ok:'✓',late:'!',now:'⏰',later:'•'};
+ const d=new Date();const jour=d.toLocaleDateString('fr-FR',{weekday:'long'});
+ return `<div class="twh"><b>À faire aujourd’hui</b><span>superviseur · ${esc(jour)} · vacation ${esc(VACN[vacNow()].toLowerCase())}</span></div><div class="tw">${T.map(t=>`<button class="twi ${t.cls}" onclick="${t.go}"><i>${ic[t.cls]}</i><span><b>${esc(t.t)}</b><small>${esc(t.w)}</small><em>${esc(t.cls==='ok'&&t.done&&t.done!=='✓'?'fait à '+t.done:lab[t.cls])}</em></span></button>`).join('')}</div>`}
+function todayChip(){const T=tasksToday();const P=T.filter(t=>t.cls!=='ok');const ord={late:0,now:1,later:2};P.sort((a,b)=>ord[a.cls]-ord[b.cls]);
+ if(!P.length)return `<button class="tchip ok" onclick="_go('today')"><i>✓</i><span><b>Tout est à jour</b><small>${T.length} tâche${T.length>1?'s':''} faite${T.length>1?'s':''} aujourd’hui</small></span><em>›</em></button>`;
+ const t=P[0];const lab={late:'en retard',now:'maintenant',later:'à faire'}[t.cls];
+ return `<button class="tchip ${t.cls}" onclick="_go('today')"><i>${t.cls==='late'?'!':t.cls==='now'?'⏰':'•'}</i><span><b>${esc(t.t)}</b><small>${esc(lab)} · ${esc(t.w)}${P.length>1?' · + '+(P.length-1)+' autre'+(P.length>2?'s':''):''}</small></span><em>›</em></button>`}
+R.today=function(){view.innerHTML=`<h1>Aujourd’hui</h1>${todayCard()}`};
+TABOF.today='home';
 function todayCard(){const T=tasksToday();const d=new Date();const jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  const lab=t=>t.cls==='ok'?(t.done&&t.done!=='✓'?'fait à '+t.done:'fait'):t.cls==='now'?'maintenant':t.cls==='late'?'en retard':'à faire';
  const ic={ok:'✓',now:'⏰',late:'!',later:'•'};
@@ -2041,8 +2048,8 @@ function relText(){const v=vacNow(),d=new Date();const dr=lget('reld.'+vacKey(),
  const ck=store.get('ck',{});if(ck._d===vacKey()){const inc=Object.entries(S.checklists).map(([k,cl])=>[cl,cl.items.filter((_,i)=>ck[k+i]).length]).filter(([cl,n])=>n>0&&n<cl.items.length);if(inc.length)L.push('Check-lists non terminées : '+inc.map(([cl,n])=>cl.t.replace(/\s*\(fiche.*\)/,'')+' '+n+'/'+cl.items.length).join(' · '))}
  RELF.forEach(([k,t])=>{const x=(dr[k]||'').trim();if(x){L.push('');L.push(t+' :');x.split('\n').forEach(l=>l.trim()&&L.push(l.trim()))}});
  return L.join('\n')}
-R.rel=function(){const v=vacNow();const vk=vacKey();const dr=lget('reld.'+vk,{});const r=relDone();const hist=lget('rel',[]).slice().reverse().slice(0,6);
- view.innerHTML=`<h1>Relève de vacation</h1><div class="sub">${VACN[v]} → ${VACN[vacNext(v)]} · superviseur · avant ${VACEND[v]}</div>
+R.rel=function(arg){if(arg==='rec')return relRec();const v=vacNow();const vk=vacKey();const dr=lget('reld.'+vk,{});const r=relDone();const hist=lget('rel',[]).slice().reverse().slice(0,6);
+ view.innerHTML=`<h1>Relève de vacation</h1>${relSeg('do')}<div class="sub">${VACN[v]} → ${VACN[vacNext(v)]} · superviseur · avant ${VACEND[v]}</div>
  ${r?`<div class="hint" style="margin-top:8px">✓ Relève faite à ${esc(r.h)}. Tu peux la refaire si besoin.</div>`:''}
  <h2>Ce que tu ajoutes</h2><div class="card" style="padding:12px 14px">${RELF.map(([k,t])=>`<label class="l" style="margin-top:6px">${t}</label><textarea class="f" data-k="${k}" rows="2" placeholder="Rien à signaler : laisser vide">${esc(dr[k]||'')}</textarea>`).join('')}</div>
  <h2>Texte de relève</h2><div class="card" style="padding:12px 14px"><pre class="relout" id="relout"></pre></div>
@@ -2120,6 +2127,15 @@ R.ogl=function(){const G=S.ogl;if(!G){view.innerHTML='<h1>Groupama Stadium</h1><
 };
 TABOF.ogl='fiches';
 
+function relSeg(t){return `<div class="seg" style="margin:10px 0"><button class="${t==='do'?'on':''}" onclick="_go('rel',null,{noPush:1})">Faire la relève</button><button class="${t==='rec'?'on':''}" onclick="_go('rel','rec',{noPush:1})">Recevoir la relève</button></div>`}
+function relRec(){const v=vacNow();const prev={M:'N',A:'M',N:'A'}[v];const L=lget('rel',[]);const last=L.length?L[L.length-1]:null;const rk='relr.'+vacKey();const rr=lget(rk,null);
+ view.innerHTML=`<h1>Relève de vacation</h1>${relSeg('rec')}<div class="sub">Tu prends la vacation ${esc(VACN[v].toLowerCase())} · relève de la vacation ${esc(VACN[prev].toLowerCase())}</div>
+ ${rr?`<div class="hint" style="margin-top:8px">✓ Relève reçue à ${esc(rr.h)}.</div>`:''}
+ <h2>Dernière relève enregistrée sur cet appareil</h2>${last?`<div class="card" style="padding:12px 14px"><div class="sub" style="margin-bottom:6px">${esc(last.d)} · faite à ${esc(last.h)}</div><pre class="relout">${esc(last.text)}</pre></div>`:'<div class="empty">Aucune relève enregistrée sur cet appareil.</div>'}
+ <h2>Relève reçue par mail, Teams ou oralement</h2><div class="card" style="padding:12px 14px"><textarea class="f" id="rrt" rows="4" placeholder="Coller ou noter ici ce qui t’a été transmis (facultatif)">${esc(rr&&rr.t||'')}</textarea></div>
+ <button class="btn big1" style="width:100%;margin-top:12px" id="rrok">Relève reçue ✓</button>
+ <div class="sub" style="margin-top:8px">Les relèves ne passent pas d’un téléphone à l’autre : celle de ton collègue apparaît ici s’il l’a faite sur le même appareil.</div>`;
+ $('#rrok').onclick=()=>{const h=hhmm(new Date());lset(rk,{h,t:$('#rrt').value});const lg=store.get('log',[]);lg.push({h,t:'Relève '+VACN[prev]+' → '+VACN[v]+' reçue.'+($('#rrt').value.trim()?' '+$('#rrt').value.trim():'')});store.set('log',lg);toast('Relève reçue notée dans le journal');relRec()}}
 // ================= ENTRAÎNEMENT
 let TR=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
