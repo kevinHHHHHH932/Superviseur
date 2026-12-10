@@ -2109,20 +2109,25 @@ R.ogl=function(){const G=S.ogl;if(!G){view.innerHTML='<h1>Groupama Stadium</h1><
  let pce='';if(/^\d{2}:\d{2}$/.test(ev)){const [h,m]=ev.split(':').map(Number);const t=(h*60+m-240+1440)%1440;pce=String(Math.floor(t/60)).padStart(2,'0')+'h'+String(t%60).padStart(2,'0')}
  const pathRow=pth=>`<div class="astrp"><code>${esc(pth)}</code><button class="btn ghost sm" data-cp="${esc(pth)}">Copier</button></div>`;
  const n=G.ck.filter((_,i)=>st['c'+i]).length;
- view.innerHTML=`<h1>Groupama Stadium</h1><div class="sub">Feuilles de match et dispositifs événementiels · fiche 5.3</div>
+ const L=a=>`<div class="list">${a.map(([x,y])=>`<div class="row" style="cursor:default;align-items:flex-start"><div class="t"><b>${esc(x)}</b><small>${md(y)}</small></div></div>`).join('')}</div>`;
+ const B=a=>`<div class="list">${a.map((d,i)=>`<div class="row" style="cursor:default;align-items:flex-start"><span class="num">${i+1}</span><div class="t"><span>${md(d)}</span></div></div>`).join('')}</div>`;
+ view.innerHTML=`<h1>Groupama Stadium</h1><div class="sub">Gérer un match de A à Z · fiche 5.3</div>
  <div class="hint" style="margin-top:10px">${md(G.resp)}</div>
- <div class="row2" style="grid-template-columns:1fr 1fr"><div><label class="l">Heure de l’événement</label><input class="f" type="time" id="oev" value="${esc(ev)}"></div><div><label class="l">Ouverture du PCE (H-4)</label><div class="f" style="display:flex;align-items:center;font-weight:800">${pce||'—'}</div></div></div>
- <h2>1 · Récupérer la matrice</h2>${pathRow(G.mat)}
- <h2>2 · Mettre à jour la matrice</h2><div class="hint warn">⚠ ${md(G.vig)}</div>
- <div class="list" style="margin-top:8px">${G.rows.map(([a,b])=>`<div class="row" style="cursor:default;align-items:flex-start"><div class="t"><b>${esc(a)}</b><small>${md(b)}</small></div></div>`).join('')}</div>
- <div class="sub" style="margin-top:6px">${md(G.bus)}</div>
- <h2>3 · Constituer le dossier</h2><div class="sub">${md(G.fus)}</div>
+ <div class="row2" style="grid-template-columns:1fr 1fr"><div><label class="l">Coup d’envoi</label><input class="f" type="time" id="oev" value="${esc(ev)}"></div><div><label class="l">Ouverture du PCE (H-4)</label><div class="f" style="display:flex;align-items:center;font-weight:800">${pce||'—'}</div></div></div>
+ <h2>1 · Préparer le match (dans la semaine)</h2>${B(G.prep||[])}${G.prepvig?`<div class="hint warn" style="margin-top:6px">⚠ ${md(G.prepvig)}</div>`:''}
+ <h2>2 · Récupérer la matrice</h2>${pathRow(G.mat)}${G.save?`<div class="hint">${md(G.save)}</div>`:''}
+ <h2>3 · Mettre à jour la matrice</h2>${G.info?L(G.info):''}<div class="hint warn" style="margin-top:8px">⚠ ${md(G.vig)}</div>
+ <div style="margin-top:8px">${L(G.rows)}</div><div class="sub" style="margin-top:6px">${md(G.bus)}</div>
+ <h2>4 · Enregistrer et exporter</h2>${B(G.export||[])}
+ <h2>5 · Constituer le dossier</h2><div class="sub">${md(G.fus)}</div>
  <div class="list" style="margin-top:6px">${G.docs.map((d,i)=>`<div class="row" style="cursor:default"><span class="num">${i+1}</span><div class="t"><b>${esc(d)}</b>${i>=6?'<small>document permanent · ne pas imprimer</small>':''}</div></div>`).join('')}</div>
- <div class="sub" style="margin-top:6px">Documents 7, 8 et 9 :</div>${pathRow(G.perm)}
- <h2>4 · Diffuser par mail (PDF compilé)</h2><div class="list">${G.dest.map(d=>`<div class="row" style="cursor:default"><div class="t"><b>${esc(d)}</b></div></div>`).join('')}</div>
- <h2>5 · Imprimer</h2><div class="hint">${md(G.imp)}</div>
- <div class="card astrck"><div class="ckt">6 · Vérification finale <small>${n} / ${G.ck.length}</small></div>${G.ck.map((t,i)=>`<label class="ckr"><input type="checkbox" data-o="${i}" ${st['c'+i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+ <div class="sub" style="margin-top:6px">Documents 7, 8 et 9 :</div>${pathRow(G.perm)}${G.compil?`<div class="hint">${md(G.compil)}</div>`:''}
+ <h2>6 · Diffuser par mail (PDF compilé)</h2><div class="list">${G.dest.map(d=>`<div class="row" style="cursor:default"><div class="t"><b>${esc(d)}</b></div></div>`).join('')}</div>
+ <h2>7 · Imprimer</h2><div class="hint">${md(G.imp)}</div>
+ ${G.jourj?`<h2>8 · Jour J</h2><div class="list">${G.jourj.map(([t,f])=>`<div class="row" data-fiche="${f}"><div class="t"><b>${esc(t)}</b><small>→ fiche ${f}</small></div><span class="chev">›</span></div>`).join('')}</div>`:''}
+ <div class="card astrck"><div class="ckt">Vérification finale <small>${n} / ${G.ck.length}</small></div>${G.ck.map((t,i)=>`<label class="ckr"><input type="checkbox" data-o="${i}" ${st['c'+i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
  <div class="list" style="margin-top:12px">${pageRow(PGI('5.3'))}</div>`;
+ view.querySelectorAll('[data-fiche]').forEach(r=>r.onclick=()=>{const d=PGI(r.dataset.fiche);if(d)openPage(d.p)});
  view.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(b.dataset.cp));
  $('#oev').onchange=e=>{const s=lget(k,{});s.ev=e.target.value;lset(k,s);R.ogl()};
  view.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{const s=lget(k,{});s['c'+c.dataset.o]=c.checked;lset(k,s);const card=c.closest('.astrck');card.querySelector('.ckt small').textContent=[...card.querySelectorAll('input')].filter(x=>x.checked).length+' / '+G.ck.length});
