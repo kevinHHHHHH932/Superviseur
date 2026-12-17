@@ -36,6 +36,7 @@ Ouvre `https://TON-PSEUDO.github.io/superviseur/admin.html` avec ton code.
 ## Mettre à jour
 
 - **Le contenu** (annuaire, fiches) : page admin → **Exporter le contenu** → modifie le fichier JSON → **Importer le contenu** → **Télécharger vault.json** → dépose-le sur GitHub.
+- **Les pages du classeur** (images) : page admin → **Importer les pages (zip)** (zip fourni avec chaque version du classeur) → **Télécharger superviseur_vault.zip** → décompresse et dépose tout le contenu du dossier `vault` sur GitHub.
 - **L'appli** (écrans, fonctions) : remplace `index.html` sur GitHub (**Add file › Upload files**). Sur l'iPhone : **Mémo → Réglages → Rechercher une mise à jour**.
 
 ## Limites

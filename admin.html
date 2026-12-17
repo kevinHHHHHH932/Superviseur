@@ -26,6 +26,8 @@ button,label.b{display:inline-block;border:none;border-radius:10px;padding:11px 
  <h2>Donner un accès</h2><div class="c"><input id="lab" placeholder="Nom de la personne (ex. : Superviseur B.)"><button id="add">Créer un code</button><div id="newc"></div></div>
  <h2>Contenu (annuaire, fiches…)</h2><div class="c"><div class="s">Exporte le contenu déchiffré pour le modifier (fichier JSON), puis réimporte-le : il sera rechiffré.</div>
   <button class="g" id="exp">Exporter le contenu</button><label class="b g">Importer le contenu<input type="file" id="imp" accept=".json" class="hide"></label><div class="s" id="impmsg"></div></div>
+ <h2>Pages du classeur (images)</h2><div class="c"><div class="s">Importe le zip des pages fourni à chaque nouvelle version du classeur (p-001.webp, p-002.webp…). Les pages sont chiffrées ici, sur ton appareil, avec ta clé.</div>
+  <label class="b g">Importer les pages (zip)<input type="file" id="pimp" accept=".zip" class="hide"></label><div class="s" id="pmsg"></div></div>
  <h2>Publier les changements</h2><div class="c warn"><div class="s" id="chg">Aucun changement.</div>
   <button id="dlv">Télécharger vault.json</button>
   <div class="s" style="margin-top:8px">Sur GitHub : dossier <b>vault</b> → <b>Add file › Upload files</b> → dépose <b>vault.json</b> (il remplace l'ancien) → <b>Commit changes</b>. L'appli se met à jour en 1 à 2 minutes.</div></div>
@@ -63,7 +65,28 @@ $('exp').onclick=()=>dl('superviseur_contenu.json',PAY,'application/json');
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();const o=JSON.parse(t);if(!o.app||!o.static)throw new Error('format');
  PAY=enc(JSON.stringify(o));mark('contenu modifié');$('impmsg').textContent='Contenu importé : télécharge vault.json pour publier.'}catch(err){$('impmsg').textContent='Fichier non reconnu.'}};
 async function buildVault(dkraw){const dk=await aes(dkraw,'encrypt');const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc('superviseur')},dk,PAY);return Object.assign({},V,{ver:stamp(),iv:E(iv),ct:E(ct)})}
-$('dlv').onclick=async()=>{const nv=await buildVault(DKRAW);dl('vault.json',JSON.stringify(nv),'application/json');V=nv}
+let PAGESIMG=null;
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),out=[];let o=0;
+ while(o+30<=u.length&&dv.getUint32(o,true)===0x04034b50){const m=dv.getUint16(o+8,true),cs=dv.getUint32(o+18,true),nl=dv.getUint16(o+26,true),el=dv.getUint16(o+28,true);
+  if(dv.getUint16(o+6,true)&8)throw new Error('zip non pris en charge');
+  const name=new TextDecoder().decode(u.subarray(o+30,o+30+nl));let d=u.slice(o+30+nl+el,o+30+nl+el+cs);
+  if(m===8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  else if(m!==0)throw new Error('compression non prise en charge');
+  out.push([name.split('/').pop(),d]);o+=30+nl+el+cs}return out}
+$('pimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('pmsg').textContent='Lecture…';
+ try{const ent=(await unzip(await f.arrayBuffer())).filter(([n])=>/^p-\d{3}\.webp$/i.test(n)).sort((a,b)=>a[0]<b[0]?-1:1);
+  if(!ent.length)throw new Error('aucune page p-001.webp…');
+  ent.forEach(([n],i)=>{if(n.toLowerCase()!=='p-'+String(i+1).padStart(3,'0')+'.webp')throw new Error('page manquante avant '+n)});
+  PAGESIMG=ent.map(x=>x[1]);mark(PAGESIMG.length+' pages du classeur');$('pmsg').textContent=PAGESIMG.length+' pages prêtes : télécharge le zip à publier.';$('dlv').textContent='Télécharger superviseur_vault.zip'}
+ catch(err){PAGESIMG=null;$('pmsg').textContent='Zip non reconnu : '+err.message}};
+$('dlv').onclick=async()=>{
+ if(!PAGESIMG){const nv=await buildVault(DKRAW);dl('vault.json',JSON.stringify(nv),'application/json');V=nv;return}
+ $('pmsg').textContent='Chiffrement des pages…';const k=await aes(DKRAW,'encrypt');const files=[];
+ for(let i=0;i<PAGESIMG.length;i++){const iv=rnd(12);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc('img')},k,PAGESIMG[i]));
+  const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);files.push(['vault/p-'+String(i+1).padStart(3,'0')+'.bin',o])}
+ V.imgs=PAGESIMG.length;const nv=await buildVault(DKRAW);files.unshift(['vault/vault.json',enc(JSON.stringify(nv))]);V=nv;
+ dl('superviseur_vault.zip',zip(files),'application/zip');
+ $('pmsg').textContent='superviseur_vault.zip téléchargé : décompresse-le et dépose tout le contenu du dossier vault sur GitHub (remplace les fichiers).'}
 // --- zip minimal (stockage sans compression)
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
 function zip(files){const parts=[],cent=[];let off=0;for(const [name,data] of files){const nb=enc(name),crc=CRC(data);
